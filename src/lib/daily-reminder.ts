@@ -10,8 +10,9 @@ export interface ReminderPreferences {
 }
 
 export function getReminderPreferences(): ReminderPreferences {
+  if (typeof window === "undefined") return { enabled: false, time: DEFAULT_TIME };
   try {
-    const value = JSON.parse(localStorage.getItem(KEY) ?? "null") as Partial<ReminderPreferences> | null;
+    const value = JSON.parse(window.localStorage.getItem(KEY) ?? "null") as Partial<ReminderPreferences> | null;
     return {
       enabled: value?.enabled === true,
       time: /^([01]\\d|2[0-3]):[0-5]\\d$/.test(value?.time ?? "") ? value!.time! : DEFAULT_TIME,
@@ -22,7 +23,11 @@ export function getReminderPreferences(): ReminderPreferences {
 }
 
 export function saveReminderPreferences(value: ReminderPreferences) {
-  localStorage.setItem(KEY, JSON.stringify(value));
+  try {
+    window.localStorage.setItem(KEY, JSON.stringify(value));
+  } catch {
+    // Storage may be blocked; the setting remains active for this page session only.
+  }
 }
 
 let timer: number | undefined;
