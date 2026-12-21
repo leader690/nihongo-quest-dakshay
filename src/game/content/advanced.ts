@@ -104,7 +104,7 @@ export const ADVANCED_UNITS: UnitDraft[] = [
     L("Reactions & Everyday Expressions", "はんのう", [["まじで","seriously? (casual)"],["うそ","no way / lie"],["なるほど","I see"],["たしかに","that's true"],["べつに","not particularly"],["しょうがない","it can't be helped"]], [
       match([["なるほど","I see"],["たしかに","that's true"],["うそ","no way"],["しょうがない","it can't be helped"]]),
       choice("A natural response when you understand an explanation is…",["なるほど","おやすみ","いただきます","いってきます"]),
-      fill("そんなこと ない よ。","That's not true.",["そんな","なんじ","どこ","いくら"]),
+      fill("そんなこと ___ よ。","That's not true.",["ない","ある","です","でした"]),
       hear("しょうがないね。",["It can't be helped.","That's amazing.","I don't understand.","I'm leaving now."]),
       bank("That's certainly true.",["たしかに","そう","だ","ね"],["うそ","きのう"]),
       choice("べつに, depending on tone, can sound…",["indifferent or dismissive","always enthusiastic","like a formal apology","like a greeting"]),
@@ -129,7 +129,7 @@ export const ADVANCED_UNITS: UnitDraft[] = [
     ]),
     L("Passive & Causative Basics", "うけみとしえき", [["ほめられる","to be praised"],["しかられる","to be scolded"],["よばれる","to be called"],["させる","make / let someone do"],["まつ","to wait"],["こわす","to break"]], [
       choice("先生にほめられた means…",["I was praised by the teacher.","I praised the teacher.","I made the teacher praise me.","I will praise the teacher."]),
-      fill("母 に へや を そうじ ___。 (I was made to clean my room.)",["させられた","ほめられた","こわされた","よばれた"]),
+      fill("母 に へや を そうじ ___。","My mother made me clean my room.",["させられました","ほめられました","こわされました","よばれました"]),
       match([["ほめられる","be praised"],["しかられる","be scolded"],["よばれる","be called"],["させる","make / let do"]]),
       hear("友だちに名前をよばれました。",["A friend called my name.","I called my friend's name.","I forgot my friend's name.","My friend changed their name."]),
       bank("I was scolded by my mother.",["母","に","しかられました"],["母を","ほめました"]),
@@ -137,7 +137,7 @@ export const ADVANCED_UNITS: UnitDraft[] = [
     ], "Passive and causative forms are common in stories. Focus on who performs the action and who is affected."),
     L("Emotion, Implication & Context", "きもちとニュアンス", [["まさか","no way / surely not"],["どうやら","apparently"],["せっかく","after going to the trouble"],["わざと","on purpose"],["つい","without meaning to"],["気がする","I feel / have a sense"]], [
       choice("つい買ってしまった suggests…",["I bought it without really intending to","I bought it deliberately as a gift","I must buy it tomorrow","I never buy things"]),
-      fill("彼 は ___ 来なかった。 (He didn't come on purpose.)",["わざと","つい","せっかく","どうやら"]),
+      fill("彼 は ___ 来なかった。","He didn't come on purpose.",["わざと","つい","せっかく","どうやら"]),
       match([["まさか","no way"],["どうやら","apparently"],["わざと","on purpose"],["つい","unintentionally / without meaning to"]]),
       hear("まさか、そんなはずがない。",["No way, that can't be true.","That's exactly what I wanted.","I knew that already.","It can't be helped."]),
       bank("I feel like it's going to rain.",["あめ","が","ふる","気","が","します"],["あめを","ふりました"]),
