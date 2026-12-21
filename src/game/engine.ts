@@ -369,7 +369,7 @@ export function isLessonUnlocked(s: GameState, lessonId: string): boolean {
       return !previous || !!s.lessons[previous.id];
     }
     const previousLegacy = LEGACY_ORDER[legacyIndex - 1];
-    return !!s.lessons[previousLegacy];
+    return previousLegacy ? !!s.lessons[previousLegacy] : true;
   }
   if (index === 0) return true;
   const prev = LESSONS[index - 1];
