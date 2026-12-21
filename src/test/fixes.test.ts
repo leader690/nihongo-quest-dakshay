@@ -8,7 +8,8 @@ describe("regressions", () => {
     for (const exercise of LESSONS.flatMap((l) => l.exercises)) {
       const e = exercise as { jp?: string; source?: string; options?: string[] };
       for (const s of [e.jp, e.source, ...(e.options ?? [])]) {
-        if (s && isJapanese(s)) expect(toRomaji(s), s).not.toMatch(/^$|[\u3040-\u30ff\u4e00-\u9fff]/);
+        if (s && isJapanese(s))
+          expect(toRomaji(s), s).not.toMatch(/^$|[\u3040-\u30ff\u4e00-\u9fff]/);
       }
     }
   });

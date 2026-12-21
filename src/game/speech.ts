@@ -67,7 +67,10 @@ export function speak(text: string, settings: Settings): SpeakResult {
     const synth = window.speechSynthesis;
     synth.cancel();
     const utterance = new window.SpeechSynthesisUtterance(
-      text.replace(/_+/g, "").replace(/\s*\/\s*/g, "、").replace(/\s+/g, ""),
+      text
+        .replace(/_+/g, "")
+        .replace(/\s*\/\s*/g, "、")
+        .replace(/\s+/g, ""),
     );
     utterance.lang = "ja-JP";
     utterance.rate = settings.rate;

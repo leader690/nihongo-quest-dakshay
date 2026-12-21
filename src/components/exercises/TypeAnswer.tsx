@@ -4,7 +4,10 @@ import { SpeakButton } from "@/components/Jp";
 import { toRomaji } from "@/game/romaji";
 
 const normalise = (s: string) =>
-  s.toLowerCase().replace(/[\s,.?!、。？！'-]/g, "").replace(/wo/g, "o");
+  s
+    .toLowerCase()
+    .replace(/[\s,.?!、。？！'-]/g, "")
+    .replace(/wo/g, "o");
 
 export function matchesTyped(input: string, answer: string): boolean {
   const typed = normalise(input);

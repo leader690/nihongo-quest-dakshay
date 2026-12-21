@@ -5,21 +5,77 @@ export function isJapanese(text: string): boolean {
 }
 
 const BASE: Record<string, string> = {
-  あ: "a", い: "i", う: "u", え: "e", お: "o",
-  か: "ka", き: "ki", く: "ku", け: "ke", こ: "ko",
-  さ: "sa", し: "shi", す: "su", せ: "se", そ: "so",
-  た: "ta", ち: "chi", つ: "tsu", て: "te", と: "to",
-  な: "na", に: "ni", ぬ: "nu", ね: "ne", の: "no",
-  は: "ha", ひ: "hi", ふ: "fu", へ: "he", ほ: "ho",
-  ま: "ma", み: "mi", む: "mu", め: "me", も: "mo",
-  や: "ya", ゆ: "yu", よ: "yo",
-  ら: "ra", り: "ri", る: "ru", れ: "re", ろ: "ro",
-  わ: "wa", を: "o", ん: "n",
-  が: "ga", ぎ: "gi", ぐ: "gu", げ: "ge", ご: "go",
-  ざ: "za", じ: "ji", ず: "zu", ぜ: "ze", ぞ: "zo",
-  だ: "da", ぢ: "ji", づ: "zu", で: "de", ど: "do",
-  ば: "ba", び: "bi", ぶ: "bu", べ: "be", ぼ: "bo",
-  ぱ: "pa", ぴ: "pi", ぷ: "pu", ぺ: "pe", ぽ: "po",
+  あ: "a",
+  い: "i",
+  う: "u",
+  え: "e",
+  お: "o",
+  か: "ka",
+  き: "ki",
+  く: "ku",
+  け: "ke",
+  こ: "ko",
+  さ: "sa",
+  し: "shi",
+  す: "su",
+  せ: "se",
+  そ: "so",
+  た: "ta",
+  ち: "chi",
+  つ: "tsu",
+  て: "te",
+  と: "to",
+  な: "na",
+  に: "ni",
+  ぬ: "nu",
+  ね: "ne",
+  の: "no",
+  は: "ha",
+  ひ: "hi",
+  ふ: "fu",
+  へ: "he",
+  ほ: "ho",
+  ま: "ma",
+  み: "mi",
+  む: "mu",
+  め: "me",
+  も: "mo",
+  や: "ya",
+  ゆ: "yu",
+  よ: "yo",
+  ら: "ra",
+  り: "ri",
+  る: "ru",
+  れ: "re",
+  ろ: "ro",
+  わ: "wa",
+  を: "o",
+  ん: "n",
+  が: "ga",
+  ぎ: "gi",
+  ぐ: "gu",
+  げ: "ge",
+  ご: "go",
+  ざ: "za",
+  じ: "ji",
+  ず: "zu",
+  ぜ: "ze",
+  ぞ: "zo",
+  だ: "da",
+  ぢ: "ji",
+  づ: "zu",
+  で: "de",
+  ど: "do",
+  ば: "ba",
+  び: "bi",
+  ぶ: "bu",
+  べ: "be",
+  ぼ: "bo",
+  ぱ: "pa",
+  ぴ: "pi",
+  ぷ: "pu",
+  ぺ: "pe",
+  ぽ: "po",
 };
 
 const SMALL: Record<string, string> = { ゃ: "ya", ゅ: "yu", ょ: "yo" };
@@ -64,7 +120,9 @@ function wordToRomaji(word: string): string {
       const base = BASE[ch] ?? "";
       const small = SMALL[next] ?? "";
       // きゃ -> kya, しゃ -> sha, じゃ -> ja, ちゃ -> cha
-      syl = /(sh|ch|j)i$/.test(base) ? base.slice(0, -1) + small.slice(1) : base.slice(0, -1) + small;
+      syl = /(sh|ch|j)i$/.test(base)
+        ? base.slice(0, -1) + small.slice(1)
+        : base.slice(0, -1) + small;
       i++;
     } else {
       syl = BASE[ch] ?? ch;
@@ -79,9 +137,20 @@ function wordToRomaji(word: string): string {
 }
 
 const READINGS: [string, string][] = [
-  ["会議", "かいぎ"], ["予定", "よてい"], ["音楽", "おんがく"], ["本当", "ほんとう"],
-  ["食", "た"], ["聞", "き"], ["読", "よ"], ["春", "はる"], ["花", "はな"],
-  ["何", "なに"], ["思", "おも"], ["言", "い"], ["行", "い"], ["買", "か"],
+  ["会議", "かいぎ"],
+  ["予定", "よてい"],
+  ["音楽", "おんがく"],
+  ["本当", "ほんとう"],
+  ["食", "た"],
+  ["聞", "き"],
+  ["読", "よ"],
+  ["春", "はる"],
+  ["花", "はな"],
+  ["何", "なに"],
+  ["思", "おも"],
+  ["言", "い"],
+  ["行", "い"],
+  ["買", "か"],
 ];
 
 /** Converts kana (and the kanji listed above) to romaji. Returns "" for unknown kanji. */

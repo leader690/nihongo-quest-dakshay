@@ -17,7 +17,16 @@ interface OptionListProps {
 }
 
 /** Single-choice answers, shown in a random order. */
-export function OptionList({ label, options, selected, correctIndex, locked, onSelect, allowSpeak = true, hideRomaji = false }: OptionListProps) {
+export function OptionList({
+  label,
+  options,
+  selected,
+  correctIndex,
+  locked,
+  onSelect,
+  allowSpeak = true,
+  hideRomaji = false,
+}: OptionListProps) {
   const { settings } = useGame();
   const order = useMemo(() => shuffle(options.map((_, i) => i)), [options]);
   return (
@@ -37,7 +46,8 @@ export function OptionList({ label, options, selected, correctIndex, locked, onS
             disabled={locked}
             onClick={() => {
               onSelect(index);
-              if (allowSpeak && isJapanese(option) && settings.autoSpeak) speakWithNotice(option, settings);
+              if (allowSpeak && isJapanese(option) && settings.autoSpeak)
+                speakWithNotice(option, settings);
             }}
             className={cn(
               "raised flex min-h-14 w-full cursor-pointer items-center rounded-2xl px-4 py-2 text-left text-lg font-bold focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-default",

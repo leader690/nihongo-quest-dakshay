@@ -55,7 +55,13 @@ function LessonRow({ lesson, state }: { lesson: Lesson; state: "done" | "next" |
         )}
         aria-hidden
       >
-        {state === "done" ? <Check className="size-6" /> : state === "locked" ? <Lock className="size-5" /> : lesson.number}
+        {state === "done" ? (
+          <Check className="size-6" />
+        ) : state === "locked" ? (
+          <Lock className="size-5" />
+        ) : (
+          lesson.number
+        )}
       </span>
       <span className="min-w-0 text-left">
         <span className="block truncate font-display text-lg font-semibold">{lesson.title}</span>
@@ -67,7 +73,9 @@ function LessonRow({ lesson, state }: { lesson: Lesson; state: "done" | "next" |
         {state === "done" && <span className="text-success-deep">Practice</span>}
         {state === "next" && <span className="text-primary">Start</span>}
         {state === "locked" && <span className="text-muted-foreground">Locked</span>}
-        {state !== "locked" && <ChevronRight className="size-5 text-muted-foreground" aria-hidden />}
+        {state !== "locked" && (
+          <ChevronRight className="size-5 text-muted-foreground" aria-hidden />
+        )}
       </span>
     </>
   );
@@ -119,19 +127,32 @@ function Index() {
         <StatusBar />
       </header>
 
-      <div className="grid gap-4 px-4 pt-5">
+      <div className="grid grid-cols-1 gap-4 px-4 pt-5">
         <Card className="flex items-center gap-4">
-          <Kumo mood={met ? "cheer" : game.hearts === 0 ? "sleepy" : "happy"} size={84} float className="shrink-0" />
+          <Kumo
+            mood={met ? "cheer" : game.hearts === 0 ? "sleepy" : "happy"}
+            size={84}
+            float
+            className="shrink-0"
+          />
           <div className="min-w-0 flex-1">
             <p className="flex items-center gap-1.5 font-display text-lg font-semibold">
               <Target className="size-5 text-primary" aria-hidden />
               {met ? "Daily goal reached!" : "Today's goal"}
             </p>
-            <p className="mb-2 text-sm font-semibold text-muted-foreground" data-testid="daily-progress">
+            <p
+              className="mb-2 text-sm font-semibold text-muted-foreground"
+              data-testid="daily-progress"
+            >
               {Math.min(earned, game.dailyGoal)} / {game.dailyGoal} XP
               {earned > game.dailyGoal ? ` (+${earned - game.dailyGoal} bonus)` : ""}
             </p>
-            <ProgressBar value={earned} max={game.dailyGoal} label="Daily XP goal" tone={met ? "success" : "sun"} />
+            <ProgressBar
+              value={earned}
+              max={game.dailyGoal}
+              label="Daily XP goal"
+              tone={met ? "success" : "sun"}
+            />
             <p className="mt-2 text-xs font-semibold text-muted-foreground">
               {met
                 ? "Done for today — a lovely place to stop. Anything more is a bonus."
@@ -154,7 +175,11 @@ function Index() {
                   {level.into}/{level.span} XP
                 </span>
               </div>
-              <ProgressBar value={level.into} max={level.span} label={`Progress to level ${level.level + 1}`} />
+              <ProgressBar
+                value={level.into}
+                max={level.span}
+                label={`Progress to level ${level.level + 1}`}
+              />
             </div>
           </div>
         </Card>
@@ -163,7 +188,9 @@ function Index() {
           <Card>
             <div className="flex items-baseline justify-between gap-2">
               <h2 className="text-lg font-semibold">Daily quests</h2>
-              <span className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Optional</span>
+              <span className="text-xs font-bold uppercase tracking-widest text-muted-foreground">
+                Optional
+              </span>
             </div>
             <ul className="mt-2 grid gap-2">
               {quests.map((quest) => (
@@ -210,12 +237,26 @@ function Index() {
           const unlocked = isUnitUnlocked(game, unit.id);
           const unitDone = unit.lessons.filter((l) => game.lessons[l.id]).length;
           return (
-            <section key={unit.id} aria-labelledby={`${unit.id}-title`} className="grid gap-3 pt-2">
-              <div className={cn("rounded-3xl p-4", unlocked ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground")}>
+            <section
+              key={unit.id}
+              aria-labelledby={`${unit.id}-title`}
+              className="grid grid-cols-1 gap-3 pt-2"
+            >
+              <div
+                className={cn(
+                  "rounded-3xl p-4",
+                  unlocked
+                    ? "bg-primary text-primary-foreground"
+                    : "bg-muted text-muted-foreground",
+                )}
+              >
                 <p className="text-xs font-extrabold uppercase tracking-widest opacity-80">
                   Unit {unit.number} · {unitDone}/{unit.lessons.length} lessons
                 </p>
-                <h2 id={`${unit.id}-title`} className="flex items-center gap-2 text-2xl font-semibold">
+                <h2
+                  id={`${unit.id}-title`}
+                  className="flex items-center gap-2 text-2xl font-semibold"
+                >
                   {!unlocked && <Lock className="size-5" aria-hidden />}
                   {unit.title}
                 </h2>
@@ -226,7 +267,7 @@ function Index() {
                   {unlocked ? unit.description : `Finish Unit ${unit.number - 1} to unlock.`}
                 </p>
               </div>
-              <ol className="grid gap-3">
+              <ol className="grid grid-cols-1 gap-3">
                 {unit.lessons.map((lesson) => (
                   <li key={lesson.id}>
                     <LessonRow

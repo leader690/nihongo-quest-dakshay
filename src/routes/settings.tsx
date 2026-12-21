@@ -1,6 +1,15 @@
 import { RecoveryButton } from "@/components/RecoveryButton";
 import { createFileRoute } from "@tanstack/react-router";
-import { CloudOff, Download, RotateCcw, Smartphone, Upload, Volume2, VolumeX, Wifi } from "lucide-react";
+import {
+  CloudOff,
+  Download,
+  RotateCcw,
+  Smartphone,
+  Upload,
+  Volume2,
+  VolumeX,
+  Wifi,
+} from "lucide-react";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
 import { speakWithNotice } from "@/components/Jp";
@@ -18,7 +27,13 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 import { GOAL_OPTIONS, dateKey, parseBackup, serializeBackup, type GameState } from "@/game/engine";
@@ -34,12 +49,14 @@ export const Route = createFileRoute("/settings")({
       { title: "Settings — Nihongo Quest" },
       {
         name: "description",
-        content: "Set your daily XP goal, choose a Japanese voice and speed, and back up or reset your progress.",
+        content:
+          "Set your daily XP goal, choose a Japanese voice and speed, and back up or reset your progress.",
       },
       { property: "og:title", content: "Settings — Nihongo Quest" },
       {
         property: "og:description",
-        content: "Set your daily XP goal, choose a Japanese voice and speed, and back up or reset your progress.",
+        content:
+          "Set your daily XP goal, choose a Japanese voice and speed, and back up or reset your progress.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -48,7 +65,12 @@ export const Route = createFileRoute("/settings")({
   component: SettingsPage,
 });
 
-const GOAL_LABELS: Record<number, string> = { 10: "Casual", 20: "Regular", 30: "Serious", 50: "Intense" };
+const GOAL_LABELS: Record<number, string> = {
+  10: "Casual",
+  20: "Regular",
+  30: "Serious",
+  50: "Intense",
+};
 const SAMPLE = "こんにちは、 わたし は くも です";
 const DEFAULT_VOICE = "__default__";
 
@@ -118,7 +140,9 @@ function SettingsPage() {
                   )}
                 >
                   <span className="block font-display text-lg font-semibold">{goal} XP</span>
-                  <span className="block text-sm font-semibold text-muted-foreground">{GOAL_LABELS[goal]}</span>
+                  <span className="block text-sm font-semibold text-muted-foreground">
+                    {GOAL_LABELS[goal]}
+                  </span>
                 </button>
               );
             })}
@@ -138,7 +162,9 @@ function SettingsPage() {
               className="mb-4 flex items-start gap-3 rounded-2xl bg-sun-soft p-3 text-sm font-semibold"
             >
               <VolumeX className="mt-0.5 size-5 shrink-0 text-streak" aria-hidden />
-              <p>{VOICE_MESSAGES[voiceInfo.status === "unsupported" ? "unsupported" : "no-voice"]}</p>
+              <p>
+                {VOICE_MESSAGES[voiceInfo.status === "unsupported" ? "unsupported" : "no-voice"]}
+              </p>
             </div>
           )}
 
@@ -154,12 +180,17 @@ function SettingsPage() {
                   actions.updateSettings({ voiceURI: value === DEFAULT_VOICE ? null : value })
                 }
               >
-                <SelectTrigger id="voice" className="h-12 rounded-2xl border-2 text-base font-semibold">
+                <SelectTrigger
+                  id="voice"
+                  className="h-12 rounded-2xl border-2 text-base font-semibold"
+                >
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value={DEFAULT_VOICE}>
-                    {voiceInfo.voices.length === 0 ? "No Japanese voice available" : "Device default"}
+                    {voiceInfo.voices.length === 0
+                      ? "No Japanese voice available"
+                      : "Device default"}
                   </SelectItem>
                   {voiceInfo.voices.map((voice) => (
                     <SelectItem key={voice.voiceURI} value={voice.voiceURI}>
@@ -184,7 +215,8 @@ function SettingsPage() {
                 step={0.1}
                 value={[settings.rate]}
                 onValueChange={([value]) => {
-                  if (value !== undefined) actions.updateSettings({ rate: Math.round(value * 10) / 10 });
+                  if (value !== undefined)
+                    actions.updateSettings({ rate: Math.round(value * 10) / 10 });
                 }}
                 className="py-3"
               />
@@ -210,7 +242,9 @@ function SettingsPage() {
               />
             </div>
             <p className="rounded-2xl bg-secondary p-3 text-sm font-semibold text-muted-foreground">
-              Romaji (Latin-letter readings) is hidden by default so you build direct kana recognition. You can turn it on temporarily as a learning aid, then switch it off as you gain confidence.
+              Romaji (Latin-letter readings) is hidden by default so you build direct kana
+              recognition. You can turn it on temporarily as a learning aid, then switch it off as
+              you gain confidence.
             </p>
             <div className="flex min-h-12 items-center justify-between gap-4">
               <Label htmlFor="romaji" className="text-base font-bold">
@@ -267,8 +301,8 @@ function SettingsPage() {
               </QButton>
             ) : (
               <p className="rounded-2xl bg-muted p-3 text-sm font-semibold text-muted-foreground">
-                In Chrome, open the browser menu (⋮) and choose “Add to Home screen”. On iPhone, tap Share,
-                then “Add to Home Screen”.
+                In Chrome, open the browser menu (⋮) and choose “Add to Home screen”. On iPhone, tap
+                Share, then “Add to Home Screen”.
               </p>
             ))}
         </Card>
@@ -344,8 +378,8 @@ function SettingsPage() {
               <AlertDialogHeader>
                 <AlertDialogTitle>Reset all progress?</AlertDialogTitle>
                 <AlertDialogDescription>
-                  This erases your XP, streak, completed lessons, review queue and settings on this device.
-                  It can't be undone — export a backup first if you might want it back.
+                  This erases your XP, streak, completed lessons, review queue and settings on this
+                  device. It can't be undone — export a backup first if you might want it back.
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>
@@ -368,7 +402,10 @@ function SettingsPage() {
         </p>
       </div>
 
-      <AlertDialog open={pendingImport !== null} onOpenChange={(open) => !open && setPendingImport(null)}>
+      <AlertDialog
+        open={pendingImport !== null}
+        onOpenChange={(open) => !open && setPendingImport(null)}
+      >
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Replace your progress?</AlertDialogTitle>

@@ -10,7 +10,13 @@ export function formatCountdown(ms: number): string {
   return `${m}:${String(s).padStart(2, "0")}`;
 }
 
-export function HeartsPill({ className, compact = false }: { className?: string; compact?: boolean }) {
+export function HeartsPill({
+  className,
+  compact = false,
+}: {
+  className?: string;
+  compact?: boolean;
+}) {
   const game = useGame();
   const now = useNow();
   const next = nextHeartInMs(game, now);

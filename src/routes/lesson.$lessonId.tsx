@@ -102,11 +102,14 @@ function OutOfHearts({ title }: { title: string }) {
       <Kumo mood="sleepy" size={132} float />
       <h1 className="text-3xl font-semibold">{title}</h1>
       <p className="max-w-xs font-semibold text-muted-foreground">
-        Time for a little rest. Hearts refill on their own, one every 15 minutes — and review practice
-        never needs them.
+        Time for a little rest. Hearts refill on their own, one every 15 minutes — and review
+        practice never needs them.
       </p>
       {next !== null && (
-        <p className="flex items-center gap-2 rounded-full bg-card px-4 py-2 font-display text-lg font-semibold" data-testid="next-heart">
+        <p
+          className="flex items-center gap-2 rounded-full bg-card px-4 py-2 font-display text-lg font-semibold"
+          data-testid="next-heart"
+        >
           <Heart className="size-5 fill-heart text-heart" aria-hidden />
           Next heart in <span className="tabular-nums">{formatCountdown(next)}</span>
         </p>
@@ -160,7 +163,9 @@ function LessonSession({ lesson }: { lesson: Lesson }) {
   const [pos, setPos] = useState(0);
   const [solved, setSolved] = useState(0);
   const missed = useRef(new Set<string>());
-  const [outcome, setOutcome] = useState<{ xp: number; first: boolean; score: number } | null>(null);
+  const [outcome, setOutcome] = useState<{ xp: number; first: boolean; score: number } | null>(
+    null,
+  );
   const current = queue[pos];
 
   const onChecked = useCallback(
@@ -223,8 +228,12 @@ function LessonSession({ lesson }: { lesson: Lesson }) {
             </div>
           </div>
           {lesson.tip && (
-            <p className="mb-4 rounded-2xl border-2 border-primary/30 bg-secondary p-3 text-sm font-semibold" data-testid="lesson-tip">
-              <span className="font-extrabold">Tip: </span>{lesson.tip}
+            <p
+              className="mb-4 rounded-2xl border-2 border-primary/30 bg-secondary p-3 text-sm font-semibold"
+              data-testid="lesson-tip"
+            >
+              <span className="font-extrabold">Tip: </span>
+              {lesson.tip}
             </p>
           )}
           <h2 className="pb-2 text-lg font-semibold">Words in this lesson</h2>
@@ -267,7 +276,11 @@ function LessonSession({ lesson }: { lesson: Lesson }) {
         <Kumo mood="cheer" size={148} float />
         <h1 className="text-3xl font-semibold">Lesson complete!</h1>
         <div className="grid w-full max-w-xs grid-cols-2 gap-3">
-          <div className="rounded-3xl border-2 border-border bg-card p-4" data-testid="lesson-xp" data-xp={outcome.xp}>
+          <div
+            className="rounded-3xl border-2 border-border bg-card p-4"
+            data-testid="lesson-xp"
+            data-xp={outcome.xp}
+          >
             <p className="flex items-center justify-center gap-1 font-display text-2xl font-semibold">
               <Star className="size-6 fill-sun text-sun" aria-hidden />+{outcome.xp} XP
             </p>
@@ -295,8 +308,8 @@ function LessonSession({ lesson }: { lesson: Lesson }) {
         <Rewards before={before} />
         {missed.current.size > 0 && (
           <p className="max-w-xs text-sm font-semibold text-muted-foreground">
-            {missed.current.size} missed item{missed.current.size === 1 ? "" : "s"} added to your review
-            queue.
+            {missed.current.size} missed item{missed.current.size === 1 ? "" : "s"} added to your
+            review queue.
           </p>
         )}
         <BreakNote className="max-w-xs" />
@@ -332,7 +345,9 @@ function LessonSession({ lesson }: { lesson: Lesson }) {
               </AlertDialogHeader>
               <AlertDialogFooter>
                 <AlertDialogCancel>Keep learning</AlertDialogCancel>
-                <AlertDialogAction onClick={() => void navigate({ to: "/" })}>Quit</AlertDialogAction>
+                <AlertDialogAction onClick={() => void navigate({ to: "/" })}>
+                  Quit
+                </AlertDialogAction>
               </AlertDialogFooter>
             </AlertDialogContent>
           </AlertDialog>
@@ -343,7 +358,9 @@ function LessonSession({ lesson }: { lesson: Lesson }) {
         exercise={current}
         onChecked={onChecked}
         onNext={onNext}
-        wrongNote={game.hearts > 0 ? "You'll see this one again before the lesson ends." : undefined}
+        wrongNote={
+          game.hearts > 0 ? "You'll see this one again before the lesson ends." : undefined
+        }
       />
     </main>
   );

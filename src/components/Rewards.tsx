@@ -24,7 +24,11 @@ export function Rewards({ before }: { before: RewardSnapshot }) {
   return (
     <ul className="grid w-full max-w-xs gap-2" aria-label="Unlocked this session">
       {leveledUp && (
-        <li className={`${row} border-primary bg-secondary`} data-testid="level-up" data-level={after.level}>
+        <li
+          className={`${row} border-primary bg-secondary`}
+          data-testid="level-up"
+          data-level={after.level}
+        >
           <Sparkles className="size-7 shrink-0 text-primary" aria-hidden />
           <span>
             <span className="block font-display text-lg font-semibold">Level up!</span>
@@ -38,13 +42,21 @@ export function Rewards({ before }: { before: RewardSnapshot }) {
         <li key={badge.id} className={`${row} border-sun bg-sun-soft`} data-testid="new-badge">
           <Award className="size-7 shrink-0 text-streak" aria-hidden />
           <span>
-            <span className="block font-display text-lg font-semibold">New badge: {badge.title}</span>
-            <span className="block text-sm font-semibold text-muted-foreground">{badge.description}</span>
+            <span className="block font-display text-lg font-semibold">
+              New badge: {badge.title}
+            </span>
+            <span className="block text-sm font-semibold text-muted-foreground">
+              {badge.description}
+            </span>
           </span>
         </li>
       ))}
       {quests.map((quest) => (
-        <li key={quest.id} className={`${row} border-success bg-success-soft`} data-testid="quest-done">
+        <li
+          key={quest.id}
+          className={`${row} border-success bg-success-soft`}
+          data-testid="quest-done"
+        >
           <CheckCircle2 className="size-7 shrink-0 text-success-deep" aria-hidden />
           <span>
             <span className="block font-display text-lg font-semibold">Quest complete</span>
@@ -61,7 +73,10 @@ export function Rewards({ before }: { before: RewardSnapshot }) {
 /** Marks the end of a session as a natural place to stop. */
 export function StoppingPoint({ goalMet }: { goalMet: boolean }) {
   return (
-    <p className="max-w-xs text-sm font-semibold text-muted-foreground" data-testid="stopping-point">
+    <p
+      className="max-w-xs text-sm font-semibold text-muted-foreground"
+      data-testid="stopping-point"
+    >
       {goalMet
         ? "That's today's goal done — a lovely place to stop. Kumo will be here whenever you come back."
         : "This is a good place to pause. Carry on only if you feel like it."}
@@ -83,8 +98,8 @@ export function BreakNote({ className = "" }: { className?: string }) {
       <p className="flex items-start gap-3 text-sm font-semibold">
         <Coffee className="mt-0.5 size-6 shrink-0 text-primary" aria-hidden />
         <span>
-          You've been learning for about {minutes} minutes. A short break helps new words stick — stretch,
-          sip some tea, and come back fresh.
+          You've been learning for about {minutes} minutes. A short break helps new words stick —
+          stretch, sip some tea, and come back fresh.
         </span>
       </p>
       <QButton variant="outline" onClick={actions.restartSession}>

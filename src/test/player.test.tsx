@@ -37,7 +37,9 @@ describe("ExercisePlayer", () => {
 
   it("accepts typed romaji in review", () => {
     const onChecked = vi.fn();
-    render(<ExercisePlayer exercise={listening} onChecked={onChecked} onNext={vi.fn()} withRating />);
+    render(
+      <ExercisePlayer exercise={listening} onChecked={onChecked} onNext={vi.fn()} withRating />,
+    );
     fireEvent.change(screen.getByRole("textbox"), { target: { value: "Neko" } });
     fireEvent.click(screen.getByText("Check"));
     expect(onChecked).toHaveBeenCalledWith(true);

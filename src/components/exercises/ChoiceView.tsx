@@ -21,7 +21,8 @@ export function ChoiceView({ exercise, selected, locked, onSelect }: Props) {
   useEffect(() => {
     // Best effort: browsers may block audio before the first tap.
     const phrase = audio ?? jp;
-    if (!quiet && phrase && settings.autoSpeak && voiceInfo.status === "ready") speak(phrase, settings);
+    if (!quiet && phrase && settings.autoSpeak && voiceInfo.status === "ready")
+      speak(phrase, settings);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [jp, audio, quiet, voiceInfo.status]);
 
@@ -31,13 +32,20 @@ export function ChoiceView({ exercise, selected, locked, onSelect }: Props) {
       {audio && !jp && !quiet && (
         <div className="flex items-center gap-4 rounded-3xl border-2 border-border bg-card p-4">
           <SpeakButton text={audio} size="lg" />
-          <p className="text-base font-semibold text-muted-foreground">Listen carefully, then choose the matching answer.</p>
+          <p className="text-base font-semibold text-muted-foreground">
+            Listen carefully, then choose the matching answer.
+          </p>
         </div>
       )}
       {jp && (
         <div className="flex items-center gap-4 rounded-3xl border-2 border-border bg-card p-4">
           {(!quiet || locked) && <SpeakButton text={jp} size="lg" />}
-          <Jp text={jp} className="text-3xl font-bold" romajiClassName="text-sm" hideRomaji={hide} />
+          <Jp
+            text={jp}
+            className="text-3xl font-bold"
+            romajiClassName="text-sm"
+            hideRomaji={hide}
+          />
         </div>
       )}
       <OptionList

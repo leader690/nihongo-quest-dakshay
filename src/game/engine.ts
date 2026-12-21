@@ -185,7 +185,11 @@ export function addXp(state: GameState, amount: number, now: number): GameState 
   if (amount <= 0) return s;
   const today = dateKey(now);
   return applyGoal(
-    { ...s, xp: s.xp + amount, history: { ...s.history, [today]: (s.history[today] ?? 0) + amount } },
+    {
+      ...s,
+      xp: s.xp + amount,
+      history: { ...s.history, [today]: (s.history[today] ?? 0) + amount },
+    },
     now,
   );
 }
@@ -217,7 +221,11 @@ function applyQuests(s: GameState, now: number): GameState {
   for (const quest of QUESTS) {
     const daily = dailyOf(next, now);
     if (daily[quest.key] >= quest.target && !daily.claimed.includes(quest.id)) {
-      next = addXp({ ...next, daily: { ...daily, claimed: [...daily.claimed, quest.id] } }, QUEST_XP, now);
+      next = addXp(
+        { ...next, daily: { ...daily, claimed: [...daily.claimed, quest.id] } },
+        QUEST_XP,
+        now,
+      );
     }
   }
   return next;
@@ -253,12 +261,19 @@ export function finishPractice(state: GameState, now: number): GameState {
 }
 
 /** XP for a correct free-practice answer, up to the daily cap. */
-export function addPracticeXp(state: GameState, now: number): { state: GameState; xpEarned: number } {
+export function addPracticeXp(
+  state: GameState,
+  now: number,
+): { state: GameState; xpEarned: number } {
   const s = sync(state, now);
   const daily = dailyOf(s, now);
   if (daily.practiceXp >= PRACTICE_XP_DAILY_CAP) return { state: s, xpEarned: 0 };
   return {
-    state: addXp({ ...s, daily: { ...daily, practiceXp: daily.practiceXp + PRACTICE_XP } }, PRACTICE_XP, now),
+    state: addXp(
+      { ...s, daily: { ...daily, practiceXp: daily.practiceXp + PRACTICE_XP } },
+      PRACTICE_XP,
+      now,
+    ),
     xpEarned: PRACTICE_XP,
   };
 }
@@ -497,7 +512,8 @@ export function nextDueAt(s: GameState, now: number): number | null {
 
 /* ---------- checking answers ---------- */
 
-const sameTokens = (a: string[], b: string[]) => a.length === b.length && a.every((t, i) => t === b[i]);
+const sameTokens = (a: string[], b: string[]) =>
+  a.length === b.length && a.every((t, i) => t === b[i]);
 
 export function checkAnswer(ex: Exercise, answer: Answer): boolean {
   switch (ex.type) {
@@ -510,7 +526,13 @@ export function checkAnswer(ex: Exercise, answer: Answer): boolean {
         (sameTokens(answer, ex.answer) || (ex.alt ?? []).some((alt) => sameTokens(answer, alt)))
       );
     case "match":
-      return typeof answer === "object" && answer !== null && !Array.isArray(answer) && "mistakes" in answer && answer.mistakes === 0;
+      return (
+        typeof answer === "object" &&
+        answer !== null &&
+        !Array.isArray(answer) &&
+        "mistakes" in answer &&
+        answer.mistakes === 0
+      );
   }
 }
 
@@ -532,7 +554,11 @@ export function answerText(ex: Exercise): string {
 const backupSchema = z.object({ app: z.literal("nihongo-quest"), state: stateSchema });
 
 export function serializeBackup(s: GameState, now: number): string {
-  return JSON.stringify({ app: "nihongo-quest", exportedAt: new Date(now).toISOString(), state: s }, null, 2);
+  return JSON.stringify(
+    { app: "nihongo-quest", exportedAt: new Date(now).toISOString(), state: s },
+    null,
+    2,
+  );
 }
 
 export function parseState(raw: unknown): GameState | null {
