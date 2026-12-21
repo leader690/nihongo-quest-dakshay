@@ -143,7 +143,7 @@ export function kanaLesson(spec: KanaSpec): LessonDraft {
   const last = ks.length - 1;
 
   const exercises: Draft[] = [
-    sound(at(0)[0], at(0)[1], others(0).map((k) => k[1])),
+    hear(at(0)[0], [at(0)[0], ...others(0).map((k) => k[0])], "Which kana do you hear?"),
     match(ks.slice(0, half), true),
     hear(at(1)[0], [at(1)[0], ...others(1).map((k) => k[0])], "Which character do you hear?"),
     hear(w0[0], [w0[0], w1[0], w2[0], w3[0]], "Which word do you hear?"),
