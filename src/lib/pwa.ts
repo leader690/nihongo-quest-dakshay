@@ -1,3 +1,4 @@
+import { useSyncExternalStore } from "react";
 import { LESSONS } from "@/game/curriculum";
 
 const SW_URL = "/sw.js";
@@ -42,7 +43,11 @@ async function unregisterAppWorkers() {
   );
 }
 
-/** Saves every screen for offline use once the worker controls the page. */
+/**
+ * Saves every screen for offline use once the worker controls the page.
+ * The cache name is Workbox's default runtime cache, which is the one the page rule in
+ * vite.config.ts reads (it sets no cacheName), so pages saved here are served offline.
+ */
 async function warmPages(registration: ServiceWorkerRegistration) {
   const cache = await caches.open(`workbox-runtime-${registration.scope}`);
   const paths = new Set([
@@ -66,6 +71,34 @@ async function warmPages(registration: ServiceWorkerRegistration) {
   );
 }
 
+/** "unavailable": this browser or address has no offline support (previews never do). */
+export type OfflineStatus = "unavailable" | "preparing" | "ready";
+
+let offlineStatus: OfflineStatus = "unavailable";
+const statusListeners = new Set<() => void>();
+
+function setOfflineStatus(next: OfflineStatus) {
+  if (next === offlineStatus) return;
+  offlineStatus = next;
+  statusListeners.forEach((l) => l());
+}
+
+const subscribeStatus = (listener: () => void) => {
+  statusListeners.add(listener);
+  return () => {
+    statusListeners.delete(listener);
+  };
+};
+
+/** Whether the app has been saved on this device for use without internet. */
+export function useOfflineStatus(): OfflineStatus {
+  return useSyncExternalStore(
+    subscribeStatus,
+    () => offlineStatus,
+    () => "unavailable" as const,
+  );
+}
+
 export async function registerPwa() {
   if (typeof window === "undefined" || !("serviceWorker" in navigator)) return;
   try {
@@ -73,10 +106,14 @@ export async function registerPwa() {
       await unregisterAppWorkers();
       return;
     }
+    // Already in control: the app was saved on an earlier visit.
+    setOfflineStatus(navigator.serviceWorker.controller ? "ready" : "preparing");
     const registration = await navigator.serviceWorker.register(SW_URL, { scope: "/" });
     await navigator.serviceWorker.ready;
     await warmPages(registration);
+    setOfflineStatus("ready");
   } catch {
     // The app works without offline support.
+    if (!navigator.serviceWorker.controller) setOfflineStatus("unavailable");
   }
 }

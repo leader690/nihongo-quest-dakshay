@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Download, RotateCcw, Smartphone, Upload, Volume2, VolumeX } from "lucide-react";
+import { CloudOff, Download, RotateCcw, Smartphone, Upload, Volume2, VolumeX, Wifi } from "lucide-react";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
 import { speakWithNotice } from "@/components/Jp";
@@ -24,6 +24,7 @@ import { GOAL_OPTIONS, dateKey, parseBackup, serializeBackup, type GameState } f
 import { useJapaneseVoices, VOICE_MESSAGES } from "@/game/speech";
 import { actions, useGame } from "@/game/store";
 import { useInstallPrompt } from "@/lib/install";
+import { useOfflineStatus } from "@/lib/pwa";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/settings")({
@@ -55,6 +56,7 @@ function SettingsPage() {
   const { settings } = game;
   const voiceInfo = useJapaneseVoices();
   const install = useInstallPrompt();
+  const offline = useOfflineStatus();
   const fileInput = useRef<HTMLInputElement>(null);
   const [pendingImport, setPendingImport] = useState<GameState | null>(null);
 
@@ -265,6 +267,33 @@ function SettingsPage() {
                 then “Add to Home Screen”.
               </p>
             ))}
+        </Card>
+
+        <Card>
+          <h2 className="text-xl font-semibold">Offline use</h2>
+          <p
+            role="status"
+            data-testid="offline-status"
+            data-status={offline}
+            className={cn(
+              "mt-2 flex items-start gap-3 rounded-2xl p-3 text-sm font-semibold",
+              offline === "ready" ? "bg-success-soft" : "bg-muted text-muted-foreground",
+            )}
+          >
+            {offline === "ready" ? (
+              <Wifi className="mt-0.5 size-5 shrink-0 text-success-deep" aria-hidden />
+            ) : (
+              <CloudOff className="mt-0.5 size-5 shrink-0" aria-hidden />
+            )}
+            <span>
+              {offline === "ready" &&
+                "Ready. Every lesson is saved on this device, so you can learn without internet."}
+              {offline === "preparing" &&
+                "Saving lessons to this device… keep the app open for a moment while you're online."}
+              {offline === "unavailable" &&
+                "Not available here. Offline use works in the published app, in a browser that supports it."}
+            </span>
+          </p>
         </Card>
 
         <Card>
