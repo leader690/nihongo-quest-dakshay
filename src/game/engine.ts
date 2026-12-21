@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { LESSONS, UNITS, getLesson } from "./curriculum";
+import { LESSONS, LEGACY_ORDER, UNITS, getLesson } from "./curriculum";
 import type { Answer, Exercise, Rating } from "./types";
 
 export const MAX_HEARTS = 5;
@@ -359,6 +359,18 @@ export function rewardSnapshot(s: GameState, now: number): RewardSnapshot {
 export function isLessonUnlocked(s: GameState, lessonId: string): boolean {
   const index = LESSONS.findIndex((l) => l.id === lessonId);
   if (index < 0) return false;
+  // Completed lessons always remain replayable, even when new units are inserted earlier.
+  if (s.lessons[lessonId]) return true;
+  // Keep the original 12-lesson path intact for existing saves.
+  const legacyIndex = LEGACY_ORDER.indexOf(lessonId);
+  if (legacyIndex >= 0) {
+    if (legacyIndex === 0) {
+      const previous = LESSONS[index - 1];
+      return !previous || !!s.lessons[previous.id];
+    }
+    const previousLegacy = LEGACY_ORDER[legacyIndex - 1];
+    return !!s.lessons[previousLegacy];
+  }
   if (index === 0) return true;
   const prev = LESSONS[index - 1];
   return !!prev && !!s.lessons[prev.id];
