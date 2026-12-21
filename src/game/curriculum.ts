@@ -1,58 +1,13 @@
-import type {
-  BankExercise,
-  ChoiceExercise,
-  Exercise,
-  FillExercise,
-  Lesson,
-  MatchExercise,
-  Unit,
-  Vocab,
-} from "./types";
+import { ELEMENTARY_UNITS } from "./content/elementary";
+import { bank, choice, fill, hear, match, v, type Draft, type UnitDraft } from "./content/helpers";
+import { HIRAGANA_UNITS, KATAKANA_UNITS } from "./content/kana";
+import type { Exercise, Lesson, Unit } from "./types";
 
-type Draft =
-  | Omit<ChoiceExercise, "id" | "lessonId">
-  | Omit<FillExercise, "id" | "lessonId">
-  | Omit<BankExercise, "id" | "lessonId">
-  | Omit<MatchExercise, "id" | "lessonId">;
-
-/** Multiple choice; the first option is the correct one (options are shuffled on screen). */
-const choice = (prompt: string, options: string[], jp?: string): Draft =>
-  jp ? { type: "choice", prompt, jp, options, answer: 0 } : { type: "choice", prompt, options, answer: 0 };
-
-/** Fill in the blank; the first option is the correct one. */
-const fill = (sentence: string, translation: string, options: string[]): Draft => ({
-  type: "fill",
-  sentence,
-  translation,
-  options,
-  answer: 0,
-});
-
-const bank = (source: string, answer: string[], distractors: string[], alt?: string[][]): Draft =>
-  alt
-    ? { type: "bank", source, answer, distractors, alt }
-    : { type: "bank", source, answer, distractors };
-
-const match = (pairs: [string, string][]): Draft => ({ type: "match", pairs });
-
-const v = (jp: string, en: string): Vocab => ({ jp, en });
-
-interface LessonDraft {
-  title: string;
-  jp: string;
-  vocab: Vocab[];
-  exercises: Draft[];
-}
-
-interface UnitDraft {
-  title: string;
-  jp: string;
-  description: string;
-  lessons: LessonDraft[];
-}
-
-const UNIT_DRAFTS: UnitDraft[] = [
+/** The original twelve lessons. Their ids (u1-l1 … u3-l4) are in learners' saved progress. */
+const BEGINNER_UNITS: UnitDraft[] = [
   {
+    id: "u1",
+    stage: 2,
     title: "First Words",
     jp: "はじめの ことば",
     description: "Greet people, introduce yourself and count to ten.",
@@ -187,6 +142,8 @@ const UNIT_DRAFTS: UnitDraft[] = [
     ],
   },
   {
+    id: "u2",
+    stage: 2,
     title: "Everyday Life",
     jp: "まいにちの せいかつ",
     description: "Order food, name things around you, ask questions and talk about family.",
@@ -326,6 +283,8 @@ const UNIT_DRAFTS: UnitDraft[] = [
     ],
   },
   {
+    id: "u3",
+    stage: 2,
     title: "Out and About",
     jp: "そとへ いこう",
     description: "Find places, describe your day and build your own sentences.",
@@ -456,32 +415,103 @@ const UNIT_DRAFTS: UnitDraft[] = [
   },
 ];
 
-export const UNITS: Unit[] = UNIT_DRAFTS.map((u, ui) => {
-  const unitId = `u${ui + 1}`;
-  return {
-    id: unitId,
-    number: ui + 1,
-    title: u.title,
-    jp: u.jp,
-    description: u.description,
-    lessons: u.lessons.map((l, li): Lesson => {
-      const lessonId = `${unitId}-l${li + 1}`;
-      return {
-        id: lessonId,
-        unitId,
-        number: ui * 4 + li + 1,
-        title: l.title,
-        jp: l.jp,
-        vocab: l.vocab,
-        exercises: l.exercises.map(
-          (d, ei) => ({ ...d, id: `${lessonId}-e${ei + 1}`, lessonId }) as Exercise,
-        ),
-      };
-    }),
-  };
-});
+/** Listening exercises added to the original lessons, appended so existing exercise ids keep their content. */
+const BEGINNER_LISTENING: [Draft, Draft][] = [
+  [
+    hear("こんばんは", ["Good evening", "Hello", "Good morning", "Good night"]),
+    hear("さようなら", ["さようなら", "おやすみなさい", "おはよう", "こんにちは"]),
+  ],
+  [
+    hear("せんせい", ["teacher", "student", "name", "I"]),
+    hear("はじめまして", ["はじめまして", "よろしく", "わたし", "がくせい"]),
+  ],
+  [hear("きゅう", ["9", "6", "10", "4"]), hear("よん", ["よん", "さん", "なな", "はち"])],
+  [
+    hear("すみません", ["Excuse me", "Thank you", "You're welcome", "No"]),
+    hear("いいえ", ["いいえ", "はい", "いえ", "ええ"]),
+  ],
+  [hear("おちゃ", ["tea", "water", "rice", "bread"]), hear("コーヒー", ["コーヒー", "コート", "ケーキ", "おちゃ"])],
+  [hear("とけい", ["clock", "bag", "phone", "book"]), hear("それ", ["それ", "これ", "あれ", "だれ"])],
+  [
+    hear("いくら", ["how much", "where", "who", "what"]),
+    hear("どこ です か", ["どこ です か", "だれ です か", "なん です か", "いくら です か"]),
+  ],
+  [
+    hear("おねえさん", ["older sister", "older brother", "mother", "younger sister"]),
+    hear("おとうさん", ["おとうさん", "おとうと", "おかあさん", "おにいさん"]),
+  ],
+  [hear("びょういん", ["hospital", "school", "station", "park"]), hear("えき", ["えき", "みせ", "うち", "ここ"])],
+  [hear("おきます", ["wake up", "sleep", "go", "eat"]), hear("のみます", ["のみます", "よみます", "みます", "ねます"])],
+  [
+    hear("がっこう に いきます", [
+      "I go to school.",
+      "I don't go to school.",
+      "I am a student.",
+      "I eat at school.",
+    ]),
+    hear("たべません", ["たべません", "たべます", "のみません", "いきません"]),
+  ],
+  [hear("あした", ["tomorrow", "today", "every day", "friend"]), hear("にほんご", ["にほんご", "にほん", "えいご", "ともだち"])],
+];
+
+/** Off until the exercise screens can play audio-only questions. */
+const LISTENING_READY: boolean = false;
+
+const BEGINNER: UnitDraft[] = BEGINNER_UNITS.map((unit, ui) => ({
+  ...unit,
+  lessons: unit.lessons.map((lesson, li) => ({
+    ...lesson,
+    exercises: [...lesson.exercises, ...(LISTENING_READY ? (BEGINNER_LISTENING[ui * 4 + li] ?? []) : [])],
+  })),
+}));
+
+export const STAGES: { number: number; title: string; description: string }[] = [
+  { number: 1, title: "Kana foundations", description: "Read and hear every hiragana character." },
+  { number: 2, title: "Beginner", description: "First words and phrases, plus katakana." },
+  { number: 3, title: "Elementary", description: "Numbers, time, describing things, particles and verbs." },
+  { number: 4, title: "Pre-intermediate", description: "First kanji, linking ideas and reading short texts." },
+];
+
+/** Course order. Units can be inserted anywhere; lessons and exercises inside a unit are append-only. */
+const [firstWords, everydayLife, outAndAbout] = BEGINNER;
+const UNIT_DRAFTS: UnitDraft[] = [
+  ...HIRAGANA_UNITS,
+  ...(firstWords ? [firstWords] : []),
+  ...KATAKANA_UNITS,
+  ...(everydayLife ? [everydayLife] : []),
+  ...(outAndAbout ? [outAndAbout] : []),
+  ...ELEMENTARY_UNITS,
+];
+
+let lessonNumber = 0;
+export const UNITS: Unit[] = UNIT_DRAFTS.map((u, ui) => ({
+  id: u.id,
+  number: ui + 1,
+  stage: u.stage,
+  title: u.title,
+  jp: u.jp,
+  description: u.description,
+  lessons: u.lessons.map((l, li): Lesson => {
+    const lessonId = `${u.id}-l${li + 1}`;
+    lessonNumber += 1;
+    return {
+      id: lessonId,
+      unitId: u.id,
+      number: lessonNumber,
+      title: l.title,
+      jp: l.jp,
+      vocab: l.vocab,
+      exercises: l.exercises.map((d, ei) => ({ ...d, id: `${lessonId}-e${ei + 1}`, lessonId }) as Exercise),
+      ...(l.tip ? { tip: l.tip } : {}),
+      ...(l.kana ? { kana: true as const } : {}),
+    };
+  }),
+}));
 
 export const LESSONS: Lesson[] = UNITS.flatMap((u) => u.lessons);
+
+/** The lesson order from before the course grew; learners who started then keep that path open. */
+export const LEGACY_ORDER: string[] = BEGINNER.flatMap((u) => u.lessons.map((_, li) => `${u.id}-l${li + 1}`));
 
 const LESSON_BY_ID = new Map(LESSONS.map((l) => [l.id, l]));
 const EXERCISE_BY_ID = new Map(LESSONS.flatMap((l) => l.exercises).map((e) => [e.id, e]));

@@ -8,6 +8,10 @@ export interface ChoiceExercise extends ExerciseBase {
   type: "choice";
   prompt: string;
   jp?: string;
+  /** Spoken but not shown: a listening question. */
+  audio?: string;
+  /** The reading is what's being tested: no audio or reading aids before the answer. */
+  quiet?: true;
   options: string[];
   answer: number;
 }
@@ -19,12 +23,16 @@ export interface FillExercise extends ExerciseBase {
   translation: string;
   options: string[];
   answer: number;
+  /** The full sentence can be played before answering. */
+  listen?: true;
 }
 
 /** Word bank translation: build `answer` from shuffled tokens. */
 export interface BankExercise extends ExerciseBase {
   type: "bank";
   source: string;
+  /** Japanese audio offered alongside the source. */
+  audio?: string;
   answer: string[];
   distractors: string[];
   alt?: string[][];
@@ -34,6 +42,8 @@ export interface BankExercise extends ExerciseBase {
 export interface MatchExercise extends ExerciseBase {
   type: "match";
   pairs: [string, string][];
+  /** Left tiles are read silently and spoken only once matched. */
+  quiet?: true;
 }
 
 export type Exercise = ChoiceExercise | FillExercise | BankExercise | MatchExercise;
@@ -51,11 +61,14 @@ export interface Lesson {
   jp: string;
   vocab: Vocab[];
   exercises: Exercise[];
+  tip?: string;
+  kana?: true;
 }
 
 export interface Unit {
   id: string;
   number: number;
+  stage: number;
   title: string;
   jp: string;
   description: string;
