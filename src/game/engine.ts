@@ -3,7 +3,7 @@ import { LESSONS, UNITS, getLesson } from "./curriculum";
 import type { Answer, Exercise, Rating } from "./types";
 
 export const MAX_HEARTS = 5;
-export const HEART_REGEN_MS = 30 * 60 * 1000;
+export const HEART_REGEN_MS = 15 * 60 * 1000;
 export const LESSON_XP = 10;
 export const REVIEW_XP = 2;
 export const PRACTICE_XP = 1;
@@ -100,7 +100,7 @@ export function defaultState(now: number): GameState {
     settings: {
       voiceURI: null,
       rate: 0.9,
-      showRomaji: true,
+      showRomaji: false,
       autoSpeak: true,
       quests: true,
       breakReminders: true,
