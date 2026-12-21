@@ -20,6 +20,7 @@ import {
 import type { Rating } from "./types";
 
 export const STORAGE_KEY = "nihongo-quest:v1";
+const MIGRATION_KEY = "nihongo-quest:migration:15m-romaji-v1";
 
 const FALLBACK = defaultState(0);
 let state: GameState | null = null;
@@ -61,6 +62,19 @@ export function initStore() {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (raw) loaded = parseState(JSON.parse(raw));
+    // Preserve the learner's exact progress and the fraction of the old 30-minute
+    // heart timer already elapsed when switching to the new 15-minute cadence.
+    if (loaded && window.localStorage.getItem(MIGRATION_KEY) !== "done") {
+      const elapsedOld = Math.max(0, Math.min(30 * 60 * 1000, now - loaded.heartsAt));
+      loaded = {
+        ...loaded,
+        heartsAt: now - Math.floor(elapsedOld / 2),
+        settings: { ...loaded.settings, showRomaji: false },
+      };
+      window.localStorage.setItem(MIGRATION_KEY, "done");
+    } else if (!loaded && window.localStorage.getItem(MIGRATION_KEY) !== "done") {
+      window.localStorage.setItem(MIGRATION_KEY, "done");
+    }
   } catch {
     loaded = null;
   }
