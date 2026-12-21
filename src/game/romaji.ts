@@ -83,7 +83,7 @@ export function toRomaji(text: string): string {
   return text
     .split(/\s+/)
     .filter(Boolean)
-    .map((w) => (isJapanese(w) ? wordToRomaji(w) : w))
+    .map((w) => (/^[\u3040-\u30ffー、。]+$/.test(w) ? wordToRomaji(w) : w))
     .join(" ")
     .replace(/\s+([,.])/g, "$1");
 }
