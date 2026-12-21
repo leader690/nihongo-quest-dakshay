@@ -206,6 +206,9 @@ describe("review queue", () => {
     expect(rateReview(base, id, "good", T0).srs[id]?.due).toBe(T0 + 3 * DAY);
     expect(rateReview(base, id, "easy", T0).srs[id]?.due).toBe(T0 + 7 * DAY);
     expect(rateReview(base, id, "again", T0).srs[id]?.due).toBe(T0 + 5 * MIN);
+    const firstGood = rateReview(base, id, "good", T0);
+    const secondGood = rateReview(firstGood, id, "good", T0 + 3 * DAY);
+    expect(secondGood.srs[id]?.interval).toBe(6 * DAY);
   });
 
   it("awards review XP without needing hearts", () => {
@@ -305,5 +308,6 @@ describe("readings", () => {
     expect(toRomaji("じゅう")).toBe("juu");
     expect(toRomaji("コーヒー を ください")).toBe("koohii o kudasai");
     expect(toRomaji("びょういん")).toBe("byouin");
+    expect(toRomaji("会議の予定")).toBe("会議の予定");
   });
 });
