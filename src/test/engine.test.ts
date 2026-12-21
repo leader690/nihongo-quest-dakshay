@@ -308,6 +308,6 @@ describe("readings", () => {
     expect(toRomaji("じゅう")).toBe("juu");
     expect(toRomaji("コーヒー を ください")).toBe("koohii o kudasai");
     expect(toRomaji("びょういん")).toBe("byouin");
-    expect(toRomaji("会議の予定")).toBe("会議の予定");
+    expect(toRomaji("会議の予定")).toBe("kaiginoyotei");
   });
 });
