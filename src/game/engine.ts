@@ -446,7 +446,10 @@ export function rateReview(
   now: number,
 ): GameState {
   const prev = s.srs[exerciseId];
-  const interval = SRS_INTERVALS[rating];
+  const growth = rating === "hard" ? 1.2 : rating === "good" ? 2 : rating === "easy" ? 2.5 : 1;
+  const interval = rating === "again"
+    ? SRS_INTERVALS.again
+    : Math.max(SRS_INTERVALS[rating], Math.round((prev?.interval ?? 0) * growth));
   return {
     ...s,
     srs: {
