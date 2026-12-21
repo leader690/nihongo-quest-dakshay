@@ -1,4 +1,5 @@
 import { ELEMENTARY_UNITS } from "./content/elementary";
+import { ADVANCED_UNITS } from "./content/advanced";
 import { bank, choice, fill, hear, match, v, type Draft, type UnitDraft } from "./content/helpers";
 import { HIRAGANA_UNITS, KATAKANA_UNITS } from "./content/kana";
 import type { Exercise, Lesson, Unit } from "./types";
@@ -470,6 +471,7 @@ export const STAGES: { number: number; title: string; description: string }[] = 
   { number: 2, title: "Beginner", description: "First words and phrases, plus katakana." },
   { number: 3, title: "Elementary", description: "Numbers, time, describing things, particles and verbs." },
   { number: 4, title: "Pre-intermediate", description: "First kanji, linking ideas and reading short texts." },
+  { number: 5, title: "Intermediate", description: "Natural conversation, intermediate grammar and anime listening." },
 ];
 
 /** Course order. Units can be inserted anywhere; lessons and exercises inside a unit are append-only. */
@@ -481,6 +483,7 @@ const UNIT_DRAFTS: UnitDraft[] = [
   ...(everydayLife ? [everydayLife] : []),
   ...(outAndAbout ? [outAndAbout] : []),
   ...ELEMENTARY_UNITS,
+  ...ADVANCED_UNITS,
 ];
 
 let lessonNumber = 0;
