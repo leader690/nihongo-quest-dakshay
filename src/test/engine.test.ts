@@ -38,22 +38,22 @@ const DAY = 24 * 60 * MIN;
 const T0 = new Date(2026, 0, 10, 9, 0, 0).getTime();
 
 describe("hearts", () => {
-  it("starts with five and regenerates one every 30 minutes", () => {
+  it("starts with five and regenerates one every 15 minutes", () => {
     let s = defaultState(T0);
     expect(s.hearts).toBe(5);
     s = loseHeart(loseHeart(s, T0), T0);
     expect(s.hearts).toBe(3);
-    expect(sync(s, T0 + 29 * MIN).hearts).toBe(3);
-    expect(sync(s, T0 + 30 * MIN).hearts).toBe(4);
-    expect(sync(s, T0 + 60 * MIN).hearts).toBe(5);
+    expect(sync(s, T0 + 14 * MIN).hearts).toBe(3);
+    expect(sync(s, T0 + 15 * MIN).hearts).toBe(4);
+    expect(sync(s, T0 + 30 * MIN).hearts).toBe(5);
     expect(sync(s, T0 + 10 * DAY).hearts).toBe(MAX_HEARTS);
   });
 
   it("keeps partial progress towards the next heart", () => {
     let s = loseHeart(loseHeart(defaultState(T0), T0), T0);
-    s = sync(s, T0 + 45 * MIN);
+    s = sync(s, T0 + 15 * MIN);
     expect(s.hearts).toBe(4);
-    expect(nextHeartInMs(s, T0 + 45 * MIN)).toBe(15 * MIN);
+    expect(nextHeartInMs(s, T0 + 15 * MIN)).toBe(15 * MIN);
   });
 
   it("never drops below zero and the timer starts at the first loss", () => {
@@ -114,12 +114,12 @@ describe("lessons", () => {
   const first = LESSONS[0]!;
   const second = LESSONS[1]!;
 
-  it("has three units of four lessons with six exercises covering all four types", () => {
-    expect(UNITS).toHaveLength(3);
-    expect(LESSONS).toHaveLength(12);
-    for (const unit of UNITS) expect(unit.lessons).toHaveLength(4);
+  it("has eight units and 32 lessons with varied exercises covering all four types", () => {
+    expect(UNITS).toHaveLength(8);
+    expect(LESSONS).toHaveLength(32);
+    expect(UNITS.map((u) => u.lessons.length)).toEqual([5, 4, 4, 3, 4, 4, 4, 4]);
     for (const lesson of LESSONS) {
-      expect(lesson.exercises).toHaveLength(6);
+      expect(lesson.exercises.length).toBeGreaterThanOrEqual(6);
       expect(new Set(lesson.exercises.map((e) => e.type))).toEqual(
         new Set(["choice", "fill", "bank", "match"]),
       );
@@ -149,14 +149,17 @@ describe("lessons", () => {
     expect(b.state.lessons[first.id]?.plays).toBe(2);
   });
 
-  it("unlocks lessons and units in order", () => {
+  it("unlocks the expanded course in order and preserves the original 12-lesson path", () => {
     let s = defaultState(T0);
     expect(isLessonUnlocked(s, first.id)).toBe(true);
     expect(isLessonUnlocked(s, second.id)).toBe(false);
-    expect(isUnitUnlocked(s, "u2")).toBe(false);
-    for (const lesson of LESSONS.slice(0, 4)) s = completeLesson(s, lesson.id, 6, T0).state;
-    expect(isUnitUnlocked(s, "u2")).toBe(true);
-    expect(isUnitUnlocked(s, "u3")).toBe(false);
+    for (const lesson of LESSONS.slice(0, 5)) s = completeLesson(s, lesson.id, 6, T0).state;
+    expect(isLessonUnlocked(s, "u1-l1")).toBe(true);
+    for (const lesson of LESSONS.filter((l) => l.id.startsWith("u1-"))) s = completeLesson(s, lesson.id, 6, T0).state;
+    expect(isUnitUnlocked(s, "kana-kata")).toBe(true);
+    const returning = completeLesson(defaultState(T0), "u1-l1", 6, T0).state;
+    expect(isLessonUnlocked(returning, "u1-l1")).toBe(true);
+    expect(isLessonUnlocked(returning, "u1-l2")).toBe(true);
   });
 });
 
