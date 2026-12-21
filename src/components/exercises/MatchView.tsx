@@ -38,7 +38,7 @@ export function MatchView({ exercise, onComplete }: Props) {
   }, [matched, pairs.length, onComplete]);
 
   const tap = (side: Side, index: number) => {
-    if (side === "jp" && settings.autoSpeak) speakWithNotice(pairs[index]?.[0] ?? "", settings);
+    if (side === "jp" && !exercise.quiet && settings.autoSpeak) speakWithNotice(pairs[index]?.[0] ?? "", settings);
     if (!selected || selected.side === side) {
       setSelected(selected?.side === side && selected.index === index ? null : { side, index });
       return;
