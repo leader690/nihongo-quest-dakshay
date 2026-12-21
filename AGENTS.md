@@ -28,3 +28,11 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Nihongo Quest architecture
+
+- No backend, accounts or paid/keyed APIs: all progress lives in the browser's localStorage (one versioned key) and speech uses the built-in Web Speech API. Why: the app must work offline and cost nothing to run.
+- Game rules (hearts, XP, daily goal, streak, lesson unlocks, review scheduling, backup parsing) are pure functions in `src/game/engine.ts` that take `now` as an argument; `src/game/store.ts` is the only place that reads the clock and storage. Why: rules stay testable (`src/test/engine.test.ts`) and time-dependent behaviour is deterministic.
+- Lesson content lives only in `src/game/curriculum.ts`; exercise ids are derived from position and are stored in saved progress, so append rather than reorder. Why: reordering would mismatch learners' saved review queues.
+- Saved progress is read in an effect after hydration (`AppShell`), never during server render. Why: avoids hydration mismatches.
+- Offline support uses `vite-plugin-pwa` (generateSW) and is registered only from `src/lib/pwa.ts`, which refuses dev, iframes and Lovable preview hosts. Why: a service worker in previews serves stale code.

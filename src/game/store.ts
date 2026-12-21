@@ -1,0 +1,98 @@
+import { useEffect, useState, useSyncExternalStore } from "react";
+import {
+  addXp,
+  completeLesson,
+  completeReview,
+  defaultState,
+  loseHeart,
+  parseState,
+  rateReview,
+  recordAnswer,
+  setDailyGoal,
+  sync,
+  type DailyGoal,
+  type GameState,
+  type LessonResult,
+  type Settings,
+} from "./engine";
+import type { Rating } from "./types";
+
+export const STORAGE_KEY = "nihongo-quest:v1";
+
+const FALLBACK = defaultState(0);
+let state: GameState | null = null;
+const listeners = new Set<() => void>();
+
+function persist(s: GameState) {
+  try {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(s));
+  } catch {
+    // Storage full or blocked: keep playing with in-memory progress.
+  }
+}
+
+function set(next: GameState) {
+  if (next === state) return;
+  state = next;
+  persist(next);
+  listeners.forEach((l) => l());
+}
+
+const get = (): GameState => state ?? FALLBACK;
+
+/** Loads saved progress from this device. Call once in the browser before reading the store. */
+export function initStore() {
+  if (state) return;
+  const now = Date.now();
+  let loaded: GameState | null = null;
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (raw) loaded = parseState(JSON.parse(raw));
+  } catch {
+    loaded = null;
+  }
+  state = sync(loaded ?? defaultState(now), now);
+  persist(state);
+}
+
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
+export function useGame(): GameState {
+  return useSyncExternalStore(subscribe, get, () => FALLBACK);
+}
+
+/** Re-renders on an interval so countdowns stay current. */
+export function useNow(intervalMs = 1000): number {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const id = window.setInterval(() => setNow(Date.now()), intervalMs);
+    return () => window.clearInterval(id);
+  }, [intervalMs]);
+  return now;
+}
+
+export const actions = {
+  sync: () => set(sync(get(), Date.now())),
+  loseHeart: () => set(loseHeart(get(), Date.now())),
+  addXp: (amount: number) => set(addXp(get(), amount, Date.now())),
+  recordAnswer: (exerciseId: string, correct: boolean) =>
+    set(recordAnswer(get(), exerciseId, correct, Date.now())),
+  rateAgain: (exerciseId: string) => set(rateReview(get(), exerciseId, "again", Date.now())),
+  completeReview: (exerciseId: string, rating: Exclude<Rating, "again">) =>
+    set(completeReview(get(), exerciseId, rating, Date.now())),
+  completeLesson: (lessonId: string, score: number): LessonResult => {
+    const result = completeLesson(get(), lessonId, score, Date.now());
+    set(result.state);
+    return result;
+  },
+  setDailyGoal: (goal: DailyGoal) => set(setDailyGoal(get(), goal, Date.now())),
+  updateSettings: (patch: Partial<Settings>) =>
+    set({ ...get(), settings: { ...get().settings, ...patch } }),
+  importState: (next: GameState) => set(sync(next, Date.now())),
+  reset: () => set(defaultState(Date.now())),
+};
