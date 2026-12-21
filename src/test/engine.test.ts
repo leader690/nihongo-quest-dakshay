@@ -161,6 +161,15 @@ describe("lessons", () => {
     expect(isLessonUnlocked(returning, "u1-l1")).toBe(true);
     expect(isLessonUnlocked(returning, "u1-l2")).toBe(true);
   });
+
+  it("includes audio-first listening in every original beginner lesson", () => {
+    for (const lesson of LESSONS.filter((item) => /^u[1-3]-/.test(item.id))) {
+      expect(
+        lesson.exercises.some((exercise) => exercise.type === "choice" && !!exercise.audio),
+        `${lesson.id} should include an audio-first question`,
+      ).toBe(true);
+    }
+  });
 });
 
 describe("review queue", () => {
