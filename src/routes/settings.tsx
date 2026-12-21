@@ -208,6 +208,9 @@ function SettingsPage() {
                 onCheckedChange={(autoSpeak) => actions.updateSettings({ autoSpeak })}
               />
             </div>
+            <p className="rounded-2xl bg-secondary p-3 text-sm font-semibold text-muted-foreground">
+              Romaji (Latin-letter readings) is hidden by default so you build direct kana recognition. You can turn it on temporarily as a learning aid, then switch it off as you gain confidence.
+            </p>
             <div className="flex min-h-12 items-center justify-between gap-4">
               <Label htmlFor="romaji" className="text-base font-bold">
                 Show readings in Latin letters
