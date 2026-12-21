@@ -18,15 +18,20 @@ import {
   type Settings,
 } from "./engine";
 import type { Rating } from "./types";
+import { toast } from "sonner";
 
 export const STORAGE_KEY = "nihongo-quest:v1";
 const MIGRATION_KEY = "nihongo-quest:migration:15m-romaji-v1";
+const RECOVERY_KEY = "nihongo-quest:recovery:corrupt-save-v1";
 
 const FALLBACK = defaultState(0);
 let state: GameState | null = null;
+let recoveryRequired = false;
+let storageListenerInstalled = false;
 const listeners = new Set<() => void>();
 
 function persist(s: GameState) {
+  if (recoveryRequired) return;
   try {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(s));
   } catch {
@@ -59,9 +64,27 @@ export function initStore() {
   if (state) return;
   const now = Date.now();
   let loaded: GameState | null = null;
+  let raw: string | null = null;
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (raw) loaded = parseState(JSON.parse(raw));
+    raw = window.localStorage.getItem(STORAGE_KEY);
+    if (raw !== null) {
+      try {
+        loaded = parseState(JSON.parse(raw));
+      } catch {
+        loaded = null;
+      }
+      if (!loaded) {
+        // Keep the exact original bytes before doing anything that could replace them.
+        recoveryRequired = true;
+        try {
+          window.localStorage.setItem(RECOVERY_KEY, raw);
+        } catch {
+          // If storage is full, leave the original value untouched.
+        }
+        toast.error("Your saved progress couldn't be read. The original save has been preserved; export or recover it before resetting.");
+      }
+    }
+
     // Preserve the learner's exact progress and the fraction of the old 30-minute
     // heart timer already elapsed when switching to the new 15-minute cadence.
     if (loaded && window.localStorage.getItem(MIGRATION_KEY) !== "done") {
@@ -76,77 +99,33 @@ export function initStore() {
         settings: { ...loaded.settings, showRomaji: false },
       };
       window.localStorage.setItem(MIGRATION_KEY, "done");
-    } else if (!loaded && window.localStorage.getItem(MIGRATION_KEY) !== "done") {
+    } else if (raw === null && window.localStorage.getItem(MIGRATION_KEY) !== "done") {
       window.localStorage.setItem(MIGRATION_KEY, "done");
     }
   } catch {
-    loaded = null;
+    // A storage read failure must never be interpreted as an empty save.
+    recoveryRequired = true;
+    toast.error("Saved progress storage is unavailable. Existing data has not been replaced.");
   }
+
   touchSession(now);
   state = sync(loaded ?? defaultState(now), now);
   persist(state);
+
+  if (!storageListenerInstalled) {
+    window.addEventListener("storage", (event) => {
+      if (event.key !== STORAGE_KEY || event.newValue === null) return;
+      try {
+        const next = parseState(JSON.parse(event.newValue));
+        if (!next) return;
+        state = sync(next, Date.now());
+        touchSession(Date.now());
+        listeners.forEach((listener) => listener());
+      } catch {
+        // Ignore malformed writes from another tab; never replace the current in-memory state.
+      }
+    });
+    storageListenerInstalled = true;
+  }
 }
 
-function subscribe(listener: () => void) {
-  listeners.add(listener);
-  return () => {
-    listeners.delete(listener);
-  };
-}
-
-export function useGame(): GameState {
-  return useSyncExternalStore(subscribe, get, () => FALLBACK);
-}
-
-/** Re-renders on an interval so countdowns stay current. */
-export function useNow(intervalMs = 1000): number {
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    const id = window.setInterval(() => setNow(Date.now()), intervalMs);
-    return () => window.clearInterval(id);
-  }, [intervalMs]);
-  return now;
-}
-
-/** Whole minutes of learning since the last long pause. */
-export function useSessionMinutes(): number {
-  const start = useSyncExternalStore(
-    subscribe,
-    () => sessionStart,
-    () => 0,
-  );
-  const now = useNow(15000);
-  return start > 0 ? Math.max(0, Math.floor((now - start) / 60000)) : 0;
-}
-
-export const actions = {
-  /** The learner acknowledged a break reminder: start counting again. */
-  restartSession: () => {
-    sessionStart = lastActivity = Date.now();
-    listeners.forEach((l) => l());
-  },
-  addPracticeXp: (): number => {
-    const result = addPracticeXp(get(), Date.now());
-    set(result.state);
-    return result.xpEarned;
-  },
-  finishPractice: () => set(finishPractice(get(), Date.now())),
-  sync: () => set(sync(get(), Date.now())),
-  loseHeart: () => set(loseHeart(get(), Date.now())),
-  addXp: (amount: number) => set(addXp(get(), amount, Date.now())),
-  recordAnswer: (exerciseId: string, correct: boolean) =>
-    set(recordAnswer(get(), exerciseId, correct, Date.now())),
-  rateAgain: (exerciseId: string) => set(rateReview(get(), exerciseId, "again", Date.now())),
-  completeReview: (exerciseId: string, rating: Exclude<Rating, "again">) =>
-    set(completeReview(get(), exerciseId, rating, Date.now())),
-  completeLesson: (lessonId: string, score: number): LessonResult => {
-    const result = completeLesson(get(), lessonId, score, Date.now());
-    set(result.state);
-    return result;
-  },
-  setDailyGoal: (goal: DailyGoal) => set(setDailyGoal(get(), goal, Date.now())),
-  updateSettings: (patch: Partial<Settings>) =>
-    set({ ...get(), settings: { ...get().settings, ...patch } }),
-  importState: (next: GameState) => set(sync(next, Date.now())),
-  reset: () => set(defaultState(Date.now())),
-};
