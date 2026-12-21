@@ -124,11 +124,14 @@ describe("lessons", () => {
         new Set(["choice", "fill", "bank", "match"]),
       );
       for (const ex of lesson.exercises) {
+        expect(ex.lessonId).toBe(lesson.id);
         if (ex.type === "choice" || ex.type === "fill") {
           expect(new Set(ex.options).size).toBe(ex.options.length);
+          expect(ex.answer).toBeGreaterThanOrEqual(0);
+          expect(ex.answer).toBeLessThan(ex.options.length);
           expect(checkAnswer(ex, ex.answer)).toBe(true);
         }
-        if (ex.type === "fill") expect(ex.sentence).toContain("___");
+        if (ex.type === "fill") expect(ex.sentence.split("___")).toHaveLength(2);
         if (ex.type === "bank") expect(checkAnswer(ex, ex.answer)).toBe(true);
         if (ex.type === "match") {
           expect(new Set(ex.pairs.map((p) => p[0])).size).toBe(ex.pairs.length);
@@ -167,6 +170,21 @@ describe("lessons", () => {
       expect(
         lesson.exercises.some((exercise) => exercise.type === "choice" && !!exercise.audio),
         `${lesson.id} should include an audio-first question`,
+      ).toBe(true);
+    }
+  });
+  it("uses unique lesson and exercise ids and gives every lesson listening practice", () => {
+    expect(new Set(LESSONS.map((lesson) => lesson.id)).size).toBe(LESSONS.length);
+    const exercises = LESSONS.flatMap((lesson) => lesson.exercises);
+    expect(new Set(exercises.map((exercise) => exercise.id)).size).toBe(exercises.length);
+    for (const lesson of LESSONS) {
+      expect(
+        lesson.exercises.some(
+          (exercise) =>
+            (exercise.type === "choice" && !!exercise.audio) ||
+            (exercise.type === "fill" && exercise.listen),
+        ),
+        `${lesson.id} should include listening practice`,
       ).toBe(true);
     }
   });
