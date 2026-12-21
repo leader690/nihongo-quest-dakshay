@@ -1,4 +1,5 @@
 import { RecoveryButton } from "@/components/RecoveryButton";
+import { DailyReminderCard } from "@/components/DailyReminderCard";
 import { createFileRoute } from "@tanstack/react-router";
 import {
   CloudOff,
@@ -258,6 +259,8 @@ function SettingsPage() {
             </div>
           </div>
         </Card>
+
+        <DailyReminderCard />
 
         <Card>
           <h2 className="text-xl font-semibold">Play style</h2>
