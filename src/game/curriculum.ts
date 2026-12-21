@@ -472,6 +472,7 @@ export const STAGES: { number: number; title: string; description: string }[] = 
   { number: 3, title: "Elementary", description: "Numbers, time, describing things, particles and verbs." },
   { number: 4, title: "Pre-intermediate", description: "First kanji, linking ideas and reading short texts." },
   { number: 5, title: "Intermediate", description: "Natural conversation, intermediate grammar and anime listening." },
+  { number: 5, title: "Intermediate", description: "Natural conversation, intermediate grammar and anime listening." },
 ];
 
 /** Course order. Units can be inserted anywhere; lessons and exercises inside a unit are append-only. */
