@@ -25,12 +25,12 @@ export default defineConfig({
         registerType: "autoUpdate",
         injectRegister: null,
         devOptions: { enabled: false },
-        outDir: "dist/client",
+        outDir: ".vercel/output/static",
         filename: "sw.js",
         manifest: false,
         workbox: {
           navigateFallback: null,
-          globPatterns: ["**/*.{js,css,woff2,svg,png,webmanifest}"],
+          globPatterns: ["**/*.{html,js,css,woff2,svg,png,webmanifest}"],
           cleanupOutdatedCaches: true,
           runtimeCaching: [
             {
