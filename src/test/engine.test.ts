@@ -242,9 +242,11 @@ describe("levels and badges", () => {
       BADGES.filter((b) => b.earned(s)).map((b) => b.id);
     let s = defaultState(T0);
     expect(earned(s)).toEqual([]);
-    s = completeLesson(s, LESSONS[0]!.id, 5, T0).state;
-    expect(earned(s)).toEqual(["first-lesson"]);
-    for (const lesson of LESSONS.slice(1, 4)) s = completeLesson(s, lesson.id, 6, T0).state;
+    s = completeLesson(s, LESSONS[0]!.id, LESSONS[0]!.exercises.length, T0).state;
+    expect(earned(s)).toEqual(["first-lesson", "clear-sky"]);
+    for (const lesson of LESSONS.slice(1, 5)) {
+      s = completeLesson(s, lesson.id, lesson.exercises.length, T0).state;
+    }
     expect(earned(s)).toEqual(["first-lesson", "clear-sky", "unit-1"]);
   });
 });
