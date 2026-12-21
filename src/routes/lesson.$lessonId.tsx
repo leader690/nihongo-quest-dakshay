@@ -222,6 +222,11 @@ function LessonSession({ lesson }: { lesson: Lesson }) {
               </p>
             </div>
           </div>
+          {lesson.tip && (
+            <p className="mb-4 rounded-2xl border-2 border-primary/30 bg-secondary p-3 text-sm font-semibold" data-testid="lesson-tip">
+              <span className="font-extrabold">Tip: </span>{lesson.tip}
+            </p>
+          )}
           <h2 className="pb-2 text-lg font-semibold">Words in this lesson</h2>
           <ul className="grid gap-2">
             {lesson.vocab.map((word) => (
