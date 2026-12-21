@@ -45,11 +45,11 @@ async function unregisterAppWorkers() {
 
 /**
  * Saves every screen for offline use once the worker controls the page.
- * The cache name is Workbox's default runtime cache, which is the one the page rule in
- * vite.config.ts reads (it sets no cacheName), so pages saved here are served offline.
+ * The cache name matches Workbox's default runtime cache used by the NetworkFirst page rule
+ * in vite.config.ts, so pages saved here are served offline.
  */
 async function warmPages(registration: ServiceWorkerRegistration) {
-  const cache = await caches.open(`workbox-runtime-${registration.scope}`);
+  const cache = await caches.open("workbox-runtime-cache");
   const paths = new Set([
     window.location.pathname,
     "/",
