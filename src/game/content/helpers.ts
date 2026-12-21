@@ -55,7 +55,7 @@ export const sound = (kana: string, right: string, wrong: string[]): Draft =>
 export const recall = (_romaji: string, options: string[]): Draft => ({
   type: "choice",
   prompt: "Listen and choose the matching kana.",
-  audio: options[0],
+  audio: options[0] ?? "",
   options,
   answer: 0,
 });
