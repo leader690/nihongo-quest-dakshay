@@ -21,6 +21,8 @@ jobs:
         run: bun install --frozen-lockfile
       - name: Type check
         run: bunx tsc --noEmit
+      - name: Lint
+        run: bun run lint
       - name: Unit tests
         run: bun run test
       - name: Production build

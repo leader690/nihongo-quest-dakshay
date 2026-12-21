@@ -30,12 +30,14 @@ export const Route = createFileRoute("/review")({
       { title: "Review — Nihongo Quest" },
       {
         name: "description",
-        content: "Practice the Japanese words and sentences you missed, spaced out so they stick. No hearts needed.",
+        content:
+          "Practice the Japanese words and sentences you missed, spaced out so they stick. No hearts needed.",
       },
       { property: "og:title", content: "Review — Nihongo Quest" },
       {
         property: "og:description",
-        content: "Practice the Japanese words and sentences you missed, spaced out so they stick. No hearts needed.",
+        content:
+          "Practice the Japanese words and sentences you missed, spaced out so they stick. No hearts needed.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -113,9 +115,9 @@ function ReviewPage() {
     [current, mode],
   );
 
-  const onNext = (correct: boolean, rating?: Exclude<Rating, "again">) => {
+  const onNext = (correct: boolean, rating?: Exclude<Rating, "again">, skipped?: boolean) => {
     if (!session || !current) return;
-    if (correct && session.mode === "due") {
+    if (correct && !skipped && session.mode === "due") {
       actions.completeReview(current.id, rating ?? "good");
       setXp((x) => x + REVIEW_XP);
     }
@@ -133,7 +135,11 @@ function ReviewPage() {
           {session.mode === "due" ? "Review complete!" : "Practice complete!"}
         </h1>
         <div className="grid w-full max-w-xs grid-cols-2 gap-3">
-          <div className="rounded-3xl border-2 border-border bg-card p-4" data-testid="review-xp" data-xp={xp}>
+          <div
+            className="rounded-3xl border-2 border-border bg-card p-4"
+            data-testid="review-xp"
+            data-xp={xp}
+          >
             <p className="flex items-center justify-center gap-1 font-display text-2xl font-semibold">
               <Star className="size-6 fill-sun text-sun" aria-hidden />+{xp} XP
             </p>
@@ -229,8 +235,8 @@ function ReviewPage() {
             </p>
           )}
           <p className="mt-3 text-xs font-semibold text-muted-foreground">
-            Each correct review earns {REVIEW_XP} XP. Missed again? It returns in 5 minutes. Otherwise you
-            choose: Hard (1 day), Good (3 days) or Easy (7 days).
+            Each correct review earns {REVIEW_XP} XP. Missed again? It returns in 5 minutes.
+            Otherwise you choose Hard, Good or Easy, and the gaps grow each time you remember.
           </p>
         </Card>
 

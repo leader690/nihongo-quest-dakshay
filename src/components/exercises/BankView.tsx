@@ -66,7 +66,12 @@ export function BankView({ exercise, picked, locked, onChange }: Props) {
         })}
       </div>
 
-      <div data-testid="bank-pool" aria-label="Word bank" role="group" className="flex flex-wrap justify-center gap-2">
+      <div
+        data-testid="bank-pool"
+        aria-label="Word bank"
+        role="group"
+        className="flex flex-wrap justify-center gap-2"
+      >
         {tokens.map((token, tokenIndex) => {
           const used = picked.includes(tokenIndex);
           return (

@@ -1,6 +1,14 @@
 import type { ReactNode } from "react";
 
-export function PageHeader({ title, subtitle, children }: { title: string; subtitle?: string; children?: ReactNode }) {
+export function PageHeader({
+  title,
+  subtitle,
+  children,
+}: {
+  title: string;
+  subtitle?: string;
+  children?: ReactNode;
+}) {
   return (
     <header className="flex items-center justify-between gap-3 px-4 pb-4 pt-6">
       <div className="min-w-0">
@@ -14,7 +22,9 @@ export function PageHeader({ title, subtitle, children }: { title: string; subti
 
 export function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
-    <section className={`rounded-3xl border-2 border-border bg-card p-4 ${className}`}>{children}</section>
+    <section className={`rounded-3xl border-2 border-border bg-card p-4 ${className}`}>
+      {children}
+    </section>
   );
 }
 
@@ -40,7 +50,10 @@ export function ProgressBar({
       aria-valuenow={Math.min(value, max)}
       className="h-4 w-full overflow-hidden rounded-full bg-muted"
     >
-      <div className={`h-full rounded-full transition-[width] duration-300 ${fill}`} style={{ width: `${pct}%` }} />
+      <div
+        className={`h-full rounded-full transition-[width] duration-300 ${fill}`}
+        style={{ width: `${pct}%` }}
+      />
     </div>
   );
 }

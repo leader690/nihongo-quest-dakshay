@@ -1,5 +1,16 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Award, BookOpen, Flame, Languages, Lock, RefreshCw, Sparkles, Star, Target, Trophy } from "lucide-react";
+import {
+  Award,
+  BookOpen,
+  Flame,
+  Languages,
+  Lock,
+  RefreshCw,
+  Sparkles,
+  Star,
+  Target,
+  Trophy,
+} from "lucide-react";
 import type { ReactNode } from "react";
 import { Kumo } from "@/components/Kumo";
 import { Card, PageHeader, ProgressBar } from "@/components/PageHeader";
@@ -23,12 +34,14 @@ export const Route = createFileRoute("/stats")({
       { title: "Progress — Nihongo Quest" },
       {
         name: "description",
-        content: "See your Japanese learning streak, XP, accuracy and lesson progress in Nihongo Quest.",
+        content:
+          "See your Japanese learning streak, XP, accuracy and lesson progress in Nihongo Quest.",
       },
       { property: "og:title", content: "Progress — Nihongo Quest" },
       {
         property: "og:description",
-        content: "See your Japanese learning streak, XP, accuracy and lesson progress in Nihongo Quest.",
+        content:
+          "See your Japanese learning streak, XP, accuracy and lesson progress in Nihongo Quest.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -37,7 +50,17 @@ export const Route = createFileRoute("/stats")({
   component: StatsPage,
 });
 
-function Stat({ icon, value, label, testId }: { icon: ReactNode; value: string; label: string; testId: string }) {
+function Stat({
+  icon,
+  value,
+  label,
+  testId,
+}: {
+  icon: ReactNode;
+  value: string;
+  label: string;
+  testId: string;
+}) {
   return (
     <div className="rounded-3xl border-2 border-border bg-card p-4" data-testid={testId}>
       <div className="flex items-center gap-2">
@@ -75,7 +98,10 @@ function StatsPage() {
       </PageHeader>
       <div className="grid gap-4 px-4">
         <Card className="flex items-center gap-3">
-          <span className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-primary font-display text-2xl font-semibold text-primary-foreground" data-testid="stat-level">
+          <span
+            className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-primary font-display text-2xl font-semibold text-primary-foreground"
+            data-testid="stat-level"
+          >
             {level.level}
           </span>
           <div className="min-w-0 flex-1">
@@ -88,17 +114,51 @@ function StatsPage() {
                 {level.span - level.into} XP to level {level.level + 1}
               </span>
             </div>
-            <ProgressBar value={level.into} max={level.span} label={`Progress to level ${level.level + 1}`} />
+            <ProgressBar
+              value={level.into}
+              max={level.span}
+              label={`Progress to level ${level.level + 1}`}
+            />
           </div>
         </Card>
 
         <div className="grid grid-cols-2 gap-3">
-          <Stat testId="stat-streak" icon={<Flame className="size-6 fill-streak text-streak" aria-hidden />} value={`${game.streak}`} label="Day streak" />
-          <Stat testId="stat-best" icon={<Trophy className="size-6 text-streak" aria-hidden />} value={`${game.bestStreak}`} label="Best streak" />
-          <Stat testId="stat-xp" icon={<Star className="size-6 fill-sun text-sun" aria-hidden />} value={`${game.xp}`} label="Total XP" />
-          <Stat testId="stat-accuracy" icon={<Target className="size-6 text-primary" aria-hidden />} value={accuracy === null ? "—" : `${accuracy}%`} label="Accuracy" />
-          <Stat testId="stat-lessons" icon={<BookOpen className="size-6 text-primary" aria-hidden />} value={`${done}/${LESSONS.length}`} label="Lessons done" />
-          <Stat testId="stat-words" icon={<Languages className="size-6 text-primary" aria-hidden />} value={`${words}`} label="Words met" />
+          <Stat
+            testId="stat-streak"
+            icon={<Flame className="size-6 fill-streak text-streak" aria-hidden />}
+            value={`${game.streak}`}
+            label="Day streak"
+          />
+          <Stat
+            testId="stat-best"
+            icon={<Trophy className="size-6 text-streak" aria-hidden />}
+            value={`${game.bestStreak}`}
+            label="Best streak"
+          />
+          <Stat
+            testId="stat-xp"
+            icon={<Star className="size-6 fill-sun text-sun" aria-hidden />}
+            value={`${game.xp}`}
+            label="Total XP"
+          />
+          <Stat
+            testId="stat-accuracy"
+            icon={<Target className="size-6 text-primary" aria-hidden />}
+            value={accuracy === null ? "—" : `${accuracy}%`}
+            label="Accuracy"
+          />
+          <Stat
+            testId="stat-lessons"
+            icon={<BookOpen className="size-6 text-primary" aria-hidden />}
+            value={`${done}/${LESSONS.length}`}
+            label="Lessons done"
+          />
+          <Stat
+            testId="stat-words"
+            icon={<Languages className="size-6 text-primary" aria-hidden />}
+            value={`${words}`}
+            label="Words met"
+          />
         </div>
 
         <Card>
@@ -110,16 +170,35 @@ function StatsPage() {
             {week.map((d) => {
               const reached = d.xp >= game.dailyGoal;
               return (
-                <li key={d.key} className="flex h-full flex-col items-center justify-end gap-1" aria-label={`${d.day}: ${d.xp} XP`}>
-                  <span className="text-xs font-bold tabular-nums text-muted-foreground" aria-hidden>
+                <li
+                  key={d.key}
+                  className="flex h-full flex-col items-center justify-end gap-1"
+                  aria-label={`${d.day}: ${d.xp} XP`}
+                >
+                  <span
+                    className="text-xs font-bold tabular-nums text-muted-foreground"
+                    aria-hidden
+                  >
                     {d.xp}
                   </span>
                   <span
                     aria-hidden
-                    className={cn("w-full rounded-t-xl", reached ? "bg-success" : d.xp > 0 ? "bg-sun" : "bg-muted")}
-                    style={{ height: `${Math.max(6, (d.xp / peak) * 100)}%`, maxHeight: "calc(100% - 2.75rem)" }}
+                    className={cn(
+                      "w-full rounded-t-xl",
+                      reached ? "bg-success" : d.xp > 0 ? "bg-sun" : "bg-muted",
+                    )}
+                    style={{
+                      height: `${Math.max(6, (d.xp / peak) * 100)}%`,
+                      maxHeight: "calc(100% - 2.75rem)",
+                    }}
                   />
-                  <span className={cn("text-xs font-bold", d.key === today ? "text-primary" : "text-muted-foreground")} aria-hidden>
+                  <span
+                    className={cn(
+                      "text-xs font-bold",
+                      d.key === today ? "text-primary" : "text-muted-foreground",
+                    )}
+                    aria-hidden
+                  >
                     {d.day}
                   </span>
                 </li>
@@ -156,7 +235,12 @@ function StatsPage() {
                   ) : (
                     <Lock className="size-6 text-muted-foreground" aria-hidden />
                   )}
-                  <p className={cn("mt-1 font-display font-semibold", !earned && "text-muted-foreground")}>
+                  <p
+                    className={cn(
+                      "mt-1 font-display font-semibold",
+                      !earned && "text-muted-foreground",
+                    )}
+                  >
                     {badge.title}
                     <span className="sr-only">{earned ? " (earned)" : " (not earned yet)"}</span>
                   </p>
@@ -182,7 +266,12 @@ function StatsPage() {
                       {unitDone}/{unit.lessons.length}
                     </span>
                   </div>
-                  <ProgressBar value={unitDone} max={unit.lessons.length} label={`Unit ${unit.number} progress`} tone="success" />
+                  <ProgressBar
+                    value={unitDone}
+                    max={unit.lessons.length}
+                    label={`Unit ${unit.number} progress`}
+                    tone="success"
+                  />
                 </li>
               );
             })}

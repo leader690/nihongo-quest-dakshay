@@ -117,7 +117,9 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <>
-      <div className={cn("mx-auto min-h-dvh w-full max-w-md", !immersive && "pb-28")}>{children}</div>
+      <div className={cn("mx-auto min-h-dvh w-full max-w-md", !immersive && "pb-28")}>
+        {children}
+      </div>
       {!immersive && <BottomNav />}
       <Toaster position="top-center" />
     </>

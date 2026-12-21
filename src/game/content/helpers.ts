@@ -1,10 +1,4 @@
-import type {
-  BankExercise,
-  ChoiceExercise,
-  FillExercise,
-  MatchExercise,
-  Vocab,
-} from "../types";
+import type { BankExercise, ChoiceExercise, FillExercise, MatchExercise, Vocab } from "../types";
 
 export type Draft =
   | Omit<ChoiceExercise, "id" | "lessonId">
@@ -35,7 +29,9 @@ export interface UnitDraft {
 
 /** Multiple choice; the first option is the correct one (options are shuffled on screen). */
 export const choice = (prompt: string, options: string[], jp?: string): Draft =>
-  jp ? { type: "choice", prompt, jp, options, answer: 0 } : { type: "choice", prompt, options, answer: 0 };
+  jp
+    ? { type: "choice", prompt, jp, options, answer: 0 }
+    : { type: "choice", prompt, options, answer: 0 };
 
 /** Reading: the Japanese is shown silently and the learner picks its meaning. */
 export const read = (jp: string, options: string[], prompt = "What does this mean?"): Draft => ({
@@ -88,13 +84,23 @@ export const fillHear = (sentence: string, translation: string, options: string[
   listen: true,
 });
 
-export const bank = (source: string, answer: string[], distractors: string[], alt?: string[][]): Draft =>
+export const bank = (
+  source: string,
+  answer: string[],
+  distractors: string[],
+  alt?: string[][],
+): Draft =>
   alt
     ? { type: "bank", source, answer, distractors, alt }
     : { type: "bank", source, answer, distractors };
 
 /** Spell a word from character tiles, with its audio available. */
-export const spell = (meaning: string, word: string, answer: string[], distractors: string[]): Draft => ({
+export const spell = (
+  meaning: string,
+  word: string,
+  answer: string[],
+  distractors: string[],
+): Draft => ({
   type: "bank",
   source: meaning,
   audio: word,
@@ -135,10 +141,16 @@ export function kanaLesson(spec: KanaSpec): LessonDraft {
   const half = ks.length > 6 ? Math.ceil(ks.length / 2) : ks.length;
 
   const w1Chars = [...w1[0]];
-  const blankAt = Math.max(0, w1Chars.findIndex((c) => chars.includes(c)));
+  const blankAt = Math.max(
+    0,
+    w1Chars.findIndex((c) => chars.includes(c)),
+  );
   const missing = w1Chars[blankAt] ?? "";
   const start = Math.max(0, chars.indexOf(missing));
-  const fillOptions = [missing, ...[1, 2, 3, 4].map((n) => at(start + n)[0]).filter((c) => c !== missing)].slice(0, 4);
+  const fillOptions = [
+    missing,
+    ...[1, 2, 3, 4].map((n) => at(start + n)[0]).filter((c) => c !== missing),
+  ].slice(0, 4);
   const spare = chars.filter((c) => !w3[0].includes(c)).slice(0, 2);
   const last = ks.length - 1;
 
@@ -147,18 +159,12 @@ export function kanaLesson(spec: KanaSpec): LessonDraft {
     match(ks.slice(0, half), true),
     hear(at(1)[0], [at(1)[0], ...others(1).map((k) => k[0])], "Which character do you hear?"),
     hear(w0[0], [w0[0], w1[0], w2[0], w3[0]], "Which word do you hear?"),
-    fillHear(
-      w1Chars.map((c, i) => (i === blankAt ? "___" : c)).join(""),
-      w1[1],
-      fillOptions,
-    ),
+    fillHear(w1Chars.map((c, i) => (i === blankAt ? "___" : c)).join(""), w1[1], fillOptions),
     ...(half < ks.length ? [match(ks.slice(half), true)] : []),
     read(w2[0], [w2[1], w0[1], w1[1], w3[1]]),
     spell(w3[1], w3[0], [...w3[0]], spare),
     recall(at(last)[1], [at(last)[0], ...others(last).map((k) => k[0])]),
-    ...(spec.hira
-      ? [match([...spec.hira].map((h, i): [string, string] => [at(i)[0], h]))]
-      : []),
+    ...(spec.hira ? [match([...spec.hira].map((h, i): [string, string] => [at(i)[0], h]))] : []),
   ];
 
   return {

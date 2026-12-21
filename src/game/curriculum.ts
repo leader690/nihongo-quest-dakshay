@@ -25,17 +25,35 @@ const BEGINNER_UNITS: UnitDraft[] = [
           v("じゃあね", "See you (casual)"),
         ],
         exercises: [
-          choice("What does this mean?", ["Hello", "Good night", "Goodbye", "Thank you"], "こんにちは"),
+          choice(
+            "What does this mean?",
+            ["Hello", "Good night", "Goodbye", "Thank you"],
+            "こんにちは",
+          ),
           match([
             ["おはよう", "Good morning"],
             ["こんばんは", "Good evening"],
             ["さようなら", "Goodbye"],
             ["おやすみなさい", "Good night"],
           ]),
-          choice("How do you say “Good evening”?", ["こんばんは", "こんにちは", "おはよう", "さようなら"]),
-          fill("おはよう ___", "Good morning (polite)", ["ございます", "なさい", "じゃあね", "さようなら"]),
+          choice("How do you say “Good evening”?", [
+            "こんばんは",
+            "こんにちは",
+            "おはよう",
+            "さようなら",
+          ]),
+          fill("おはよう ___", "Good morning (polite)", [
+            "ございます",
+            "なさい",
+            "じゃあね",
+            "さようなら",
+          ]),
           bank("おやすみなさい", ["Good", "night"], ["morning", "Hello", "evening"]),
-          bank("Good morning (polite)", ["おはよう", "ございます"], ["こんばんは", "さようなら", "じゃあね"]),
+          bank(
+            "Good morning (polite)",
+            ["おはよう", "ございます"],
+            ["こんばんは", "さようなら", "じゃあね"],
+          ),
         ],
       },
       {
@@ -57,7 +75,11 @@ const BEGINNER_UNITS: UnitDraft[] = [
             "はじめまして",
           ),
           fill("わたし ___ ケン です", "I am Ken.", ["は", "を", "に", "の"]),
-          bank("I am a student.", ["わたし", "は", "がくせい", "です"], ["せんせい", "を", "なまえ"]),
+          bank(
+            "I am a student.",
+            ["わたし", "は", "がくせい", "です"],
+            ["せんせい", "を", "なまえ"],
+          ),
           match([
             ["わたし", "I"],
             ["なまえ", "name"],
@@ -70,7 +92,11 @@ const BEGINNER_UNITS: UnitDraft[] = [
             "さようなら",
             "こんばんは",
           ]),
-          bank("わたし の なまえ は ユキ です", ["My", "name", "is", "Yuki"], ["I", "student", "your"]),
+          bank(
+            "わたし の なまえ は ユキ です",
+            ["My", "name", "is", "Yuki"],
+            ["I", "student", "your"],
+          ),
         ],
       },
       {
@@ -122,21 +148,34 @@ const BEGINNER_UNITS: UnitDraft[] = [
           v("おねがいします", "Please"),
         ],
         exercises: [
-          choice("What does this mean?", ["Thank you", "Excuse me", "Please", "Good night"], "ありがとう"),
+          choice(
+            "What does this mean?",
+            ["Thank you", "Excuse me", "Please", "Good night"],
+            "ありがとう",
+          ),
           match([
             ["はい", "Yes"],
             ["いいえ", "No"],
             ["すみません", "Excuse me"],
             ["ごめんなさい", "I'm sorry"],
           ]),
-          fill("ありがとう ___", "Thank you (polite)", ["ございます", "おねがいします", "なさい", "いいえ"]),
+          fill("ありがとう ___", "Thank you (polite)", [
+            "ございます",
+            "おねがいします",
+            "なさい",
+            "いいえ",
+          ]),
           choice("Someone says ありがとう. What do you reply?", [
             "どういたしまして",
             "はじめまして",
             "おやすみなさい",
             "さようなら",
           ]),
-          bank("Yes, please.", ["はい", "おねがいします"], ["いいえ", "すみません", "ごめんなさい"]),
+          bank(
+            "Yes, please.",
+            ["はい", "おねがいします"],
+            ["いいえ", "すみません", "ごめんなさい"],
+          ),
           bank("すみません", ["Excuse", "me"], ["Thank", "you", "Yes"]),
         ],
       },
@@ -202,11 +241,7 @@ const BEGINNER_UNITS: UnitDraft[] = [
           fill("これ は ___ です", "This is a book.", ["ほん", "ペン", "みず", "かばん"]),
           bank("That is a pen.", ["それ", "は", "ペン", "です"], ["これ", "を", "ほん"]),
           fill("わたし ___ かばん", "my bag", ["の", "は", "を", "か"]),
-          bank(
-            "あれ は とけい です",
-            ["That", "over there", "is", "a", "clock"],
-            ["This", "book"],
-          ),
+          bank("あれ は とけい です", ["That", "over there", "is", "a", "clock"], ["This", "book"]),
         ],
       },
       {
@@ -268,7 +303,12 @@ const BEGINNER_UNITS: UnitDraft[] = [
             "いもうと",
           ),
           fill("わたし の ___ です", "This is my family.", ["かぞく", "みず", "ほん", "どこ"]),
-          choice("How do you say “younger brother”?", ["おとうと", "おとうさん", "いもうと", "おにいさん"]),
+          choice("How do you say “younger brother”?", [
+            "おとうと",
+            "おとうさん",
+            "いもうと",
+            "おにいさん",
+          ]),
           bank(
             "Ken's mother is a teacher.",
             ["ケン", "の", "おかあさん", "は", "せんせい", "です"],
@@ -312,7 +352,11 @@ const BEGINNER_UNITS: UnitDraft[] = [
           ]),
           choice("What does this mean?", ["Shop", "School", "Home", "Station"], "みせ"),
           fill("えき は ___ です か", "Where is the station?", ["どこ", "なに", "だれ", "いくら"]),
-          bank("The school is over there.", ["がっこう", "は", "あそこ", "です"], ["ここ", "えき", "を"]),
+          bank(
+            "The school is over there.",
+            ["がっこう", "は", "あそこ", "です"],
+            ["ここ", "えき", "を"],
+          ),
           choice("Which word means “home”?", ["うち", "みせ", "えき", "ここ"]),
           bank("ここ は こうえん です", ["This", "is", "a", "park"], ["That", "station", "school"]),
         ],
@@ -339,7 +383,11 @@ const BEGINNER_UNITS: UnitDraft[] = [
           ]),
           choice("What does this mean?", ["Read", "Watch", "Wake up", "Sleep"], "よみます"),
           fill("みず を ___", "I drink water.", ["のみます", "たべます", "よみます", "ねます"]),
-          bank("I eat sushi.", ["わたし", "は", "すし", "を", "たべます"], ["のみます", "に", "ほん"]),
+          bank(
+            "I eat sushi.",
+            ["わたし", "は", "すし", "を", "たべます"],
+            ["のみます", "に", "ほん"],
+          ),
           fill("ほん を ___", "I read a book.", ["よみます", "のみます", "いきます", "おきます"]),
           bank("テレビ を みます", ["I", "watch", "TV"], ["read", "eat", "a book"]),
         ],
@@ -374,7 +422,11 @@ const BEGINNER_UNITS: UnitDraft[] = [
             ["いきません", "don't go"],
           ]),
           fill("わたし ___ がくせい です", "I am a student too.", ["も", "を", "に", "か"]),
-          bank("わたし は えき に いきます", ["I", "go", "to", "the station"], ["school", "eat", "from"]),
+          bank(
+            "わたし は えき に いきます",
+            ["I", "go", "to", "the station"],
+            ["school", "eat", "from"],
+          ),
         ],
       },
       {
@@ -402,7 +454,11 @@ const BEGINNER_UNITS: UnitDraft[] = [
             "すし が すき です",
           ),
           fill("おちゃ ___ すき です", "I like tea.", ["が", "を", "に", "の"]),
-          bank("Tomorrow I go to the park.", ["あした", "こうえん", "に", "いきます"], ["きょう", "を", "えき"]),
+          bank(
+            "Tomorrow I go to the park.",
+            ["あした", "こうえん", "に", "いきます"],
+            ["きょう", "を", "えき"],
+          ),
           choice("How do you say “every day”?", ["まいにち", "あした", "きょう", "ともだち"]),
           bank(
             "まいにち にほんご を べんきょう します",
@@ -431,8 +487,14 @@ const BEGINNER_LISTENING: [Draft, Draft][] = [
     hear("すみません", ["Excuse me", "Thank you", "You're welcome", "No"]),
     hear("いいえ", ["いいえ", "はい", "いえ", "ええ"]),
   ],
-  [hear("おちゃ", ["tea", "water", "rice", "bread"]), hear("コーヒー", ["コーヒー", "コート", "ケーキ", "おちゃ"])],
-  [hear("とけい", ["clock", "bag", "phone", "book"]), hear("それ", ["それ", "これ", "あれ", "だれ"])],
+  [
+    hear("おちゃ", ["tea", "water", "rice", "bread"]),
+    hear("コーヒー", ["コーヒー", "コート", "ケーキ", "おちゃ"]),
+  ],
+  [
+    hear("とけい", ["clock", "bag", "phone", "book"]),
+    hear("それ", ["それ", "これ", "あれ", "だれ"]),
+  ],
   [
     hear("いくら", ["how much", "where", "who", "what"]),
     hear("どこ です か", ["どこ です か", "だれ です か", "なん です か", "いくら です か"]),
@@ -441,8 +503,14 @@ const BEGINNER_LISTENING: [Draft, Draft][] = [
     hear("おねえさん", ["older sister", "older brother", "mother", "younger sister"]),
     hear("おとうさん", ["おとうさん", "おとうと", "おかあさん", "おにいさん"]),
   ],
-  [hear("びょういん", ["hospital", "school", "station", "park"]), hear("えき", ["えき", "みせ", "うち", "ここ"])],
-  [hear("おきます", ["wake up", "sleep", "go", "eat"]), hear("のみます", ["のみます", "よみます", "みます", "ねます"])],
+  [
+    hear("びょういん", ["hospital", "school", "station", "park"]),
+    hear("えき", ["えき", "みせ", "うち", "ここ"]),
+  ],
+  [
+    hear("おきます", ["wake up", "sleep", "go", "eat"]),
+    hear("のみます", ["のみます", "よみます", "みます", "ねます"]),
+  ],
   [
     hear("がっこう に いきます", [
       "I go to school.",
@@ -452,7 +520,10 @@ const BEGINNER_LISTENING: [Draft, Draft][] = [
     ]),
     hear("たべません", ["たべません", "たべます", "のみません", "いきません"]),
   ],
-  [hear("あした", ["tomorrow", "today", "every day", "friend"]), hear("にほんご", ["にほんご", "にほん", "えいご", "ともだち"])],
+  [
+    hear("あした", ["tomorrow", "today", "every day", "friend"]),
+    hear("にほんご", ["にほんご", "にほん", "えいご", "ともだち"]),
+  ],
 ];
 
 /** Audio-only listening is supported by ChoiceView and FillView, so enable it across the original course. */
@@ -462,17 +533,36 @@ const BEGINNER: UnitDraft[] = BEGINNER_UNITS.map((unit, ui) => ({
   ...unit,
   lessons: unit.lessons.map((lesson, li) => ({
     ...lesson,
-    exercises: [...lesson.exercises, ...(LISTENING_READY ? (BEGINNER_LISTENING[ui * 4 + li] ?? []) : [])],
+    exercises: [
+      ...lesson.exercises,
+      ...(LISTENING_READY ? (BEGINNER_LISTENING[ui * 4 + li] ?? []) : []),
+    ],
   })),
 }));
 
 export const STAGES: { number: number; title: string; description: string }[] = [
   { number: 1, title: "Kana foundations", description: "Read and hear every hiragana character." },
   { number: 2, title: "Beginner", description: "First words and phrases, plus katakana." },
-  { number: 3, title: "Elementary", description: "Numbers, time, describing things, particles and verbs." },
-  { number: 4, title: "Pre-intermediate", description: "First kanji, linking ideas and reading short texts." },
-  { number: 5, title: "Intermediate", description: "Natural conversation, intermediate grammar and anime listening." },
-  { number: 5, title: "Intermediate", description: "Natural conversation, intermediate grammar and anime listening." },
+  {
+    number: 3,
+    title: "Elementary",
+    description: "Numbers, time, describing things, particles and verbs.",
+  },
+  {
+    number: 4,
+    title: "Pre-intermediate",
+    description: "First kanji, linking ideas and reading short texts.",
+  },
+  {
+    number: 5,
+    title: "Intermediate",
+    description: "Natural conversation, intermediate grammar and anime listening.",
+  },
+  {
+    number: 5,
+    title: "Intermediate",
+    description: "Natural conversation, intermediate grammar and anime listening.",
+  },
 ];
 
 /** Course order. Units can be inserted anywhere; lessons and exercises inside a unit are append-only. */
@@ -505,7 +595,9 @@ export const UNITS: Unit[] = UNIT_DRAFTS.map((u, ui) => ({
       title: l.title,
       jp: l.jp,
       vocab: l.vocab,
-      exercises: l.exercises.map((d, ei) => ({ ...d, id: `${lessonId}-e${ei + 1}`, lessonId }) as Exercise),
+      exercises: l.exercises.map(
+        (d, ei) => ({ ...d, id: `${lessonId}-e${ei + 1}`, lessonId }) as Exercise,
+      ),
       ...(l.tip ? { tip: l.tip } : {}),
       ...(l.kana ? { kana: true as const } : {}),
     };
@@ -515,7 +607,9 @@ export const UNITS: Unit[] = UNIT_DRAFTS.map((u, ui) => ({
 export const LESSONS: Lesson[] = UNITS.flatMap((u) => u.lessons);
 
 /** The lesson order from before the course grew; learners who started then keep that path open. */
-export const LEGACY_ORDER: string[] = BEGINNER.flatMap((u) => u.lessons.map((_, li) => `${u.id}-l${li + 1}`));
+export const LEGACY_ORDER: string[] = BEGINNER.flatMap((u) =>
+  u.lessons.map((_, li) => `${u.id}-l${li + 1}`),
+);
 
 const LESSON_BY_ID = new Map(LESSONS.map((l) => [l.id, l]));
 const EXERCISE_BY_ID = new Map(LESSONS.flatMap((l) => l.exercises).map((e) => [e.id, e]));

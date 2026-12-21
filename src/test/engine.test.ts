@@ -158,7 +158,8 @@ describe("lessons", () => {
     expect(isLessonUnlocked(s, second.id)).toBe(false);
     for (const lesson of LESSONS.slice(0, 5)) s = completeLesson(s, lesson.id, 6, T0).state;
     expect(isLessonUnlocked(s, "u1-l1")).toBe(true);
-    for (const lesson of LESSONS.filter((l) => l.id.startsWith("u1-"))) s = completeLesson(s, lesson.id, 6, T0).state;
+    for (const lesson of LESSONS.filter((l) => l.id.startsWith("u1-")))
+      s = completeLesson(s, lesson.id, 6, T0).state;
     expect(isUnitUnlocked(s, "kana-kata")).toBe(true);
     const returning = completeLesson(defaultState(T0), "u1-l1", 6, T0).state;
     expect(isLessonUnlocked(returning, "u1-l1")).toBe(true);
@@ -295,7 +296,9 @@ describe("backup", () => {
     expect(parseBackup(serializeBackup(s, T0))).toEqual(s);
     expect(parseBackup("not json")).toBeNull();
     expect(parseBackup(JSON.stringify({ app: "other", state: s }))).toBeNull();
-    expect(parseBackup(JSON.stringify({ app: "nihongo-quest", state: { ...s, hearts: 99 } }))).toBeNull();
+    expect(
+      parseBackup(JSON.stringify({ app: "nihongo-quest", state: { ...s, hearts: 99 } })),
+    ).toBeNull();
   });
 });
 
@@ -308,6 +311,6 @@ describe("readings", () => {
     expect(toRomaji("じゅう")).toBe("juu");
     expect(toRomaji("コーヒー を ください")).toBe("koohii o kudasai");
     expect(toRomaji("びょういん")).toBe("byouin");
-    expect(toRomaji("会議の予定")).toBe("会議の予定");
+    expect(toRomaji("会議の予定")).toBe("kaiginoyotei");
   });
 });

@@ -43,7 +43,9 @@ export function Jp({
   text,
   className,
   romajiClassName,
+  hideRomaji,
 }: {
+  hideRomaji?: boolean | undefined;
   text: string;
   className?: string | undefined;
   romajiClassName?: string | undefined;
@@ -55,7 +57,7 @@ export function Jp({
       <span lang={japanese ? "ja" : undefined} className={className}>
         {text}
       </span>
-      {japanese && settings.showRomaji && (
+      {japanese && settings.showRomaji && !hideRomaji && toRomaji(text) && (
         <span className={cn("text-xs font-medium text-muted-foreground", romajiClassName)}>
           {toRomaji(text)}
         </span>
