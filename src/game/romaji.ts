@@ -78,12 +78,23 @@ function wordToRomaji(word: string): string {
   return out;
 }
 
-/** Converts spaced kana ("わたし は がくせい です") to romaji ("watashi wa gakusei desu"). */
+const READINGS: [string, string][] = [
+  ["会議", "かいぎ"], ["予定", "よてい"], ["音楽", "おんがく"], ["本当", "ほんとう"],
+  ["食", "た"], ["聞", "き"], ["読", "よ"], ["春", "はる"], ["花", "はな"],
+  ["何", "なに"], ["思", "おも"], ["言", "い"], ["行", "い"], ["買", "か"],
+];
+
+/** Converts kana (and the kanji listed above) to romaji. Returns "" for unknown kanji. */
 export function toRomaji(text: string): string {
-  return text
+  const kana = READINGS.reduce((t, [kanji, reading]) => t.replaceAll(kanji, reading), text);
+  if (/[\u4e00-\u9fff]/.test(kana)) return "";
+  return kana
     .split(/\s+/)
     .filter(Boolean)
-    .map((w) => (/^[\u3040-\u30ffー、。]+$/.test(w) ? wordToRomaji(w) : w))
+    .map((w) => w.replace(/[\u3041-\u3096\u30a1-\u30fc]+/g, (run) => wordToRomaji(run)))
     .join(" ")
-    .replace(/\s+([,.])/g, "$1");
+    .replace(/、/g, ",")
+    .replace(/。/g, ".")
+    .replace(/？/g, "?")
+    .replace(/\s+([,.?])/g, "$1");
 }

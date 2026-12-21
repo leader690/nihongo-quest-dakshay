@@ -81,7 +81,7 @@ export function initStore() {
         } catch {
           // If storage is full, leave the original value untouched.
         }
-        toast.error("Your saved progress couldn't be read. The original save has been preserved; export or recover it before resetting.");
+        toast.error("Your saved progress couldn't be read. The original save has been preserved; export it in Settings. New progress is not saved until you import a backup or reset.");
       }
     }
 

@@ -113,9 +113,9 @@ function ReviewPage() {
     [current, mode],
   );
 
-  const onNext = (correct: boolean, rating?: Exclude<Rating, "again">) => {
+  const onNext = (correct: boolean, rating?: Exclude<Rating, "again">, skipped?: boolean) => {
     if (!session || !current) return;
-    if (correct && session.mode === "due") {
+    if (correct && !skipped && session.mode === "due") {
       actions.completeReview(current.id, rating ?? "good");
       setXp((x) => x + REVIEW_XP);
     }
@@ -230,7 +230,7 @@ function ReviewPage() {
           )}
           <p className="mt-3 text-xs font-semibold text-muted-foreground">
             Each correct review earns {REVIEW_XP} XP. Missed again? It returns in 5 minutes. Otherwise you
-            choose: Hard (1 day), Good (3 days) or Easy (7 days).
+            choose Hard, Good or Easy, and the gaps grow each time you remember.
           </p>
         </Card>
 

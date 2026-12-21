@@ -1,3 +1,4 @@
+import { RecoveryButton } from "@/components/RecoveryButton";
 import { createFileRoute } from "@tanstack/react-router";
 import { CloudOff, Download, RotateCcw, Smartphone, Upload, Volume2, VolumeX, Wifi } from "lucide-react";
 import { useRef, useState } from "react";
@@ -309,6 +310,7 @@ function SettingsPage() {
               <Download aria-hidden />
               Export
             </QButton>
+            <RecoveryButton />
             <QButton variant="outline" onClick={() => fileInput.current?.click()}>
               <Upload aria-hidden />
               Import

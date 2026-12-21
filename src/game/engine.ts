@@ -439,6 +439,14 @@ export function recordAnswer(
   return { ...rateReview(s, exerciseId, "again", now), stats };
 }
 
+const MAX_INTERVAL = 180 * DAY;
+
+export function nextInterval(previous = 0, rating: Rating): number {
+  if (rating === "again") return SRS_INTERVALS.again;
+  const growth = { hard: 1.2, good: 2, easy: 2.5 }[rating];
+  return Math.min(MAX_INTERVAL, Math.max(SRS_INTERVALS[rating], Math.round(previous * growth)));
+}
+
 export function rateReview(
   s: GameState,
   exerciseId: string,
@@ -446,10 +454,7 @@ export function rateReview(
   now: number,
 ): GameState {
   const prev = s.srs[exerciseId];
-  const growth = rating === "hard" ? 1.2 : rating === "good" ? 2 : rating === "easy" ? 2.5 : 1;
-  const interval = rating === "again"
-    ? SRS_INTERVALS.again
-    : Math.max(SRS_INTERVALS[rating], Math.round((prev?.interval ?? 0) * growth));
+  const interval = nextInterval(prev?.interval, rating);
   return {
     ...s,
     srs: {

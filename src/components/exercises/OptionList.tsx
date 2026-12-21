@@ -13,10 +13,11 @@ interface OptionListProps {
   locked: boolean;
   onSelect: (index: number) => void;
   allowSpeak?: boolean;
+  hideRomaji?: boolean;
 }
 
 /** Single-choice answers, shown in a random order. */
-export function OptionList({ label, options, selected, correctIndex, locked, onSelect, allowSpeak = true }: OptionListProps) {
+export function OptionList({ label, options, selected, correctIndex, locked, onSelect, allowSpeak = true, hideRomaji = false }: OptionListProps) {
   const { settings } = useGame();
   const order = useMemo(() => shuffle(options.map((_, i) => i)), [options]);
   return (
@@ -49,7 +50,7 @@ export function OptionList({ label, options, selected, correctIndex, locked, onS
                     : "border-edge bg-card hover:bg-accent",
             )}
           >
-            <Jp text={option} />
+            <Jp text={option} hideRomaji={hideRomaji} />
           </button>
         );
       })}

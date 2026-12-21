@@ -1,3 +1,5 @@
+import { useJapaneseVoices } from "@/game/speech";
+import { nextInterval } from "@/game/engine";
 import { useCallback, useState } from "react";
 import { CheckCircle2, XCircle } from "lucide-react";
 import { Kumo } from "@/components/Kumo";
@@ -19,7 +21,7 @@ interface Props {
   /** Called as soon as the answer is checked. */
   onChecked: (correct: boolean) => void;
   /** Called when the learner moves on. `rating` is set only when `withRating` and the answer was right. */
-  onNext: (correct: boolean, rating?: GoodRating) => void;
+  onNext: (correct: boolean, rating?: GoodRating, skipped?: boolean) => void;
   /** Ask how hard a correct answer felt (review sessions). */
   withRating?: boolean;
   wrongNote?: string | undefined;
@@ -32,7 +34,9 @@ const RATINGS: { rating: GoodRating; label: string; when: string }[] = [
 ];
 
 export function ExercisePlayer({ exercise, onChecked, onNext, withRating = false, wrongNote }: Props) {
-  const { settings } = useGame();
+  const game = useGame();
+  const { settings } = game;
+  const voice = useJapaneseVoices();
   const [choice, setChoice] = useState<number | null>(null);
   const [picked, setPicked] = useState<number[]>([]);
   const [tokens, setTokens] = useState<string[]>([]);
@@ -57,6 +61,18 @@ export function ExercisePlayer({ exercise, onChecked, onNext, withRating = false
     if (exercise.type === "bank") finish(tokens);
     else if (choice !== null) finish(choice);
   };
+
+  const noAudio =
+    exercise.type === "choice" && !!exercise.audio && !exercise.jp &&
+    (voice.status === "no-voice" || voice.status === "unsupported");
+  if (noAudio && !locked) {
+    return (
+      <div className="flex flex-1 flex-col items-center justify-center gap-4 px-6 text-center" data-testid="no-audio">
+        <p className="font-semibold">This is a listening question and no Japanese voice is available.</p>
+        <QButton size="lg" onClick={() => onNext(true, undefined, true)}>Skip</QButton>
+      </div>
+    );
+  }
 
   const correctText = answerText(exercise);
 
@@ -138,7 +154,10 @@ export function ExercisePlayer({ exercise, onChecked, onNext, withRating = false
               <div>
                 <p className="mb-2 text-sm font-bold">How did that feel?</p>
                 <div className="grid grid-cols-3 gap-2">
-                  {RATINGS.map(({ rating, label, when }) => (
+                  {RATINGS.map((r) => {
+                    const days = Math.round(nextInterval(game.srs[exercise.id]?.interval, r.rating) / 86_400_000);
+                    return { ...r, when: `${days} day${days === 1 ? "" : "s"}` };
+                  }).map(({ rating, label, when }) => (
                     <QButton
                       key={rating}
                       variant="success"

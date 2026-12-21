@@ -16,12 +16,12 @@ export function ChoiceView({ exercise, selected, locked, onSelect }: Props) {
   const { settings } = useGame();
   const { jp, audio, quiet } = exercise;
   const voiceInfo = useJapaneseVoices();
-  const showAudioText = !!audio && voiceInfo.status !== "loading" && voiceInfo.status !== "ready";
+  const hide = (!!quiet || (!!audio && !jp)) && !locked;
 
   useEffect(() => {
     // Best effort: browsers may block audio before the first tap.
     const phrase = audio ?? jp;
-    if (!quiet && phrase && settings.autoSpeak && voiceInfo.status !== "no-voice" && voiceInfo.status !== "unsupported") speak(phrase, settings);
+    if (!quiet && phrase && settings.autoSpeak && voiceInfo.status === "ready") speak(phrase, settings);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [jp, audio, quiet, voiceInfo.status]);
 
@@ -30,15 +30,14 @@ export function ChoiceView({ exercise, selected, locked, onSelect }: Props) {
       <h2 className="text-2xl font-semibold">{exercise.prompt}</h2>
       {audio && !jp && !quiet && (
         <div className="flex items-center gap-4 rounded-3xl border-2 border-border bg-card p-4">
-          {!showAudioText && <SpeakButton text={audio} size="lg" />}
-          {showAudioText && <Jp text={audio} className="text-2xl font-bold" />}
+          <SpeakButton text={audio} size="lg" />
           <p className="text-base font-semibold text-muted-foreground">Listen carefully, then choose the matching answer.</p>
         </div>
       )}
       {jp && (
         <div className="flex items-center gap-4 rounded-3xl border-2 border-border bg-card p-4">
-          {!quiet && <SpeakButton text={jp} size="lg" />}
-          <Jp text={jp} className="text-3xl font-bold" romajiClassName="text-sm" />
+          {(!quiet || locked) && <SpeakButton text={jp} size="lg" />}
+          <Jp text={jp} className="text-3xl font-bold" romajiClassName="text-sm" hideRomaji={hide} />
         </div>
       )}
       <OptionList
@@ -48,7 +47,8 @@ export function ChoiceView({ exercise, selected, locked, onSelect }: Props) {
         correctIndex={exercise.answer}
         locked={locked}
         onSelect={onSelect}
-        allowSpeak={!quiet}
+        allowSpeak={!hide}
+        hideRomaji={hide}
       />
     </div>
   );
