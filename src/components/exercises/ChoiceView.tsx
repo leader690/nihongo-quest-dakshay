@@ -14,17 +14,24 @@ interface Props {
 
 export function ChoiceView({ exercise, selected, locked, onSelect }: Props) {
   const { settings } = useGame();
-  const { jp } = exercise;
+  const { jp, audio } = exercise;
 
   useEffect(() => {
     // Best effort: browsers may block audio before the first tap.
-    if (jp && settings.autoSpeak) speak(jp, settings);
+    const phrase = audio ?? jp;
+    if (phrase && settings.autoSpeak) speak(phrase, settings);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [jp]);
+  }, [jp, audio]);
 
   return (
     <div className="grid gap-5">
       <h2 className="text-2xl font-semibold">{exercise.prompt}</h2>
+      {audio && !jp && (
+        <div className="flex items-center gap-4 rounded-3xl border-2 border-border bg-card p-4">
+          <SpeakButton text={audio} size="lg" />
+          <p className="text-base font-semibold text-muted-foreground">Listen carefully, then choose the matching answer.</p>
+        </div>
+      )}
       {jp && (
         <div className="flex items-center gap-4 rounded-3xl border-2 border-border bg-card p-4">
           <SpeakButton text={jp} size="lg" />
