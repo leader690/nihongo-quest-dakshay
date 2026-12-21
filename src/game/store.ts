@@ -65,10 +65,14 @@ export function initStore() {
     // Preserve the learner's exact progress and the fraction of the old 30-minute
     // heart timer already elapsed when switching to the new 15-minute cadence.
     if (loaded && window.localStorage.getItem(MIGRATION_KEY) !== "done") {
-      const elapsedOld = Math.max(0, Math.min(30 * 60 * 1000, now - loaded.heartsAt));
+      const elapsedOld = Math.max(0, now - loaded.heartsAt);
+      const earnedOld = Math.floor(elapsedOld / (30 * 60 * 1000));
+      const remainderOld = elapsedOld % (30 * 60 * 1000);
+      const hearts = Math.min(5, loaded.hearts + earnedOld);
       loaded = {
         ...loaded,
-        heartsAt: now - Math.floor(elapsedOld / 2),
+        hearts,
+        heartsAt: hearts >= 5 ? now : now - Math.floor(remainderOld / 2),
         settings: { ...loaded.settings, showRomaji: false },
       };
       window.localStorage.setItem(MIGRATION_KEY, "done");
