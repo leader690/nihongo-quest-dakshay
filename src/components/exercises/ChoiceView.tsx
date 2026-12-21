@@ -30,7 +30,7 @@ export function ChoiceView({ exercise, selected, locked, onSelect }: Props) {
       <h2 className="text-2xl font-semibold">{exercise.prompt}</h2>
       {audio && !jp && !quiet && (
         <div className="flex items-center gap-4 rounded-3xl border-2 border-border bg-card p-4">
-          <SpeakButton text={audio} size="lg" />
+          {!showAudioText && <SpeakButton text={audio} size="lg" />}
           {showAudioText && <Jp text={audio} className="text-2xl font-bold" />}
           <p className="text-base font-semibold text-muted-foreground">Listen carefully, then choose the matching answer.</p>
         </div>
