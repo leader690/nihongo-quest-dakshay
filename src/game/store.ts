@@ -129,3 +129,73 @@ export function initStore() {
   }
 }
 
+
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
+export function useGame(): GameState {
+  return useSyncExternalStore(subscribe, get, () => FALLBACK);
+}
+
+/** Re-renders on an interval so countdowns stay current. */
+export function useNow(intervalMs = 1000): number {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const id = window.setInterval(() => setNow(Date.now()), intervalMs);
+    return () => window.clearInterval(id);
+  }, [intervalMs]);
+  return now;
+}
+
+/** Whole minutes of learning since the last long pause. */
+export function useSessionMinutes(): number {
+  const start = useSyncExternalStore(
+    subscribe,
+    () => sessionStart,
+    () => 0,
+  );
+  const now = useNow(15000);
+  return start > 0 ? Math.max(0, Math.floor((now - start) / 60000)) : 0;
+}
+
+export const actions = {
+  /** The learner acknowledged a break reminder: start counting again. */
+  restartSession: () => {
+    sessionStart = lastActivity = Date.now();
+    listeners.forEach((l) => l());
+  },
+  addPracticeXp: (): number => {
+    const result = addPracticeXp(get(), Date.now());
+    set(result.state);
+    return result.xpEarned;
+  },
+  finishPractice: () => set(finishPractice(get(), Date.now())),
+  sync: () => set(sync(get(), Date.now())),
+  loseHeart: () => set(loseHeart(get(), Date.now())),
+  addXp: (amount: number) => set(addXp(get(), amount, Date.now())),
+  recordAnswer: (exerciseId: string, correct: boolean) =>
+    set(recordAnswer(get(), exerciseId, correct, Date.now())),
+  rateAgain: (exerciseId: string) => set(rateReview(get(), exerciseId, "again", Date.now())),
+  completeReview: (exerciseId: string, rating: Exclude<Rating, "again">) =>
+    set(completeReview(get(), exerciseId, rating, Date.now())),
+  completeLesson: (lessonId: string, score: number): LessonResult => {
+    const result = completeLesson(get(), lessonId, score, Date.now());
+    set(result.state);
+    return result;
+  },
+  setDailyGoal: (goal: DailyGoal) => set(setDailyGoal(get(), goal, Date.now())),
+  updateSettings: (patch: Partial<Settings>) =>
+    set({ ...get(), settings: { ...get().settings, ...patch } }),
+  importState: (next: GameState) => {
+    recoveryRequired = false;
+    set(sync(next, Date.now()));
+  },
+  reset: () => {
+    recoveryRequired = false;
+    set(defaultState(Date.now()));
+  },
+};
