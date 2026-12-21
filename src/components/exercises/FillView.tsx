@@ -1,4 +1,6 @@
+import { useEffect } from "react";
 import { SpeakButton } from "@/components/Jp";
+import { speak } from "@/game/speech";
 import { toRomaji } from "@/game/romaji";
 import { useGame } from "@/game/store";
 import type { FillExercise } from "@/game/types";
@@ -16,6 +18,9 @@ export function FillView({ exercise, selected, locked, onSelect }: Props) {
   const [before = "", after = ""] = exercise.sentence.split("___");
   const chosen = selected === null ? null : (exercise.options[selected] ?? null);
   const full = exercise.sentence.replace("___", exercise.options[exercise.answer] ?? "");
+  useEffect(() => {
+    if (exercise.listen && settings.autoSpeak) speak(full, settings);
+  }, [exercise.id]);
   return (
     <div className="grid gap-5">
       <h2 className="text-2xl font-semibold">Fill in the blank</h2>
@@ -39,6 +44,12 @@ export function FillView({ exercise, selected, locked, onSelect }: Props) {
           {exercise.translation}
         </p>
       </div>
+      {exercise.listen && !locked && (
+        <div className="flex items-center gap-3 text-sm font-semibold text-muted-foreground">
+          <SpeakButton text={full} />
+          Listen, then choose the missing kana.
+        </div>
+      )}
       {locked && (
         <div className="flex items-center gap-3 text-sm font-semibold text-muted-foreground">
           <SpeakButton text={full} />
