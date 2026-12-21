@@ -505,7 +505,7 @@ export function checkAnswer(ex: Exercise, answer: Answer): boolean {
         (sameTokens(answer, ex.answer) || (ex.alt ?? []).some((alt) => sameTokens(answer, alt)))
       );
     case "match":
-      return typeof answer === "object" && !Array.isArray(answer) && answer.mistakes === 0;
+      return typeof answer === "object" && answer !== null && !Array.isArray(answer) && "mistakes" in answer && answer.mistakes === 0;
   }
 }
 
