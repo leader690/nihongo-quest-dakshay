@@ -28,13 +28,13 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Twelve bite-sized Japanese lessons for complete beginners: greetings, numbers, food, family, places and first sentences.",
+          "Thirty-two bite-sized Japanese lessons for complete beginners: greetings, numbers, food, family, places and first sentences.",
       },
       { property: "og:title", content: "Nihongo Quest — Learn beginner Japanese with Kumo" },
       {
         property: "og:description",
         content:
-          "Twelve bite-sized Japanese lessons for complete beginners: greetings, numbers, food, family, places and first sentences.",
+          "Thirty-two bite-sized Japanese lessons for complete beginners: greetings, numbers, food, family, places and first sentences.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
