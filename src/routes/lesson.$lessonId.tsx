@@ -34,7 +34,7 @@ export const Route = createFileRoute("/lesson/$lessonId")({
   loader: ({ params }) => {
     const lesson = getLesson(params.lessonId);
     if (!lesson) throw notFound();
-    return { title: lesson.title, number: lesson.number };
+    return { title: lesson.title, number: lesson.number, exerciseCount: lesson.exercises.length };
   },
   head: ({ loaderData }) => {
     const title = loaderData
