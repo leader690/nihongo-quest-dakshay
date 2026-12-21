@@ -7,6 +7,7 @@ import { dueItems } from "@/game/engine";
 import { actions, initStore, useGame, useNow } from "@/game/store";
 import { initInstallCapture } from "@/lib/install";
 import { registerPwa } from "@/lib/pwa";
+import { startDailyReminder, stopDailyReminder } from "@/lib/daily-reminder";
 import { cn } from "@/lib/utils";
 
 const TABS = [
@@ -86,6 +87,7 @@ function Splash() {
 /** Loads saved progress, keeps hearts and streak current, and frames every screen. */
 export function AppShell({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
+  const game = useGame();
   const { pathname } = useLocation();
   const sessionOpen = useSyncExternalStore(
     subscribeImmersive,
@@ -112,6 +114,12 @@ export function AppShell({ children }: { children: ReactNode }) {
       window.removeEventListener("focus", tick);
     };
   }, []);
+
+  useEffect(() => {
+    if (!ready) return;
+    startDailyReminder(() => game);
+    return stopDailyReminder;
+  }, [ready, game]);
 
   if (!ready) return <Splash />;
 
