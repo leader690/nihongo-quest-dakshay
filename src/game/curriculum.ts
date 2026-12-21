@@ -454,8 +454,8 @@ const BEGINNER_LISTENING: [Draft, Draft][] = [
   [hear("あした", ["tomorrow", "today", "every day", "friend"]), hear("にほんご", ["にほんご", "にほん", "えいご", "ともだち"])],
 ];
 
-/** Off until the exercise screens can play audio-only questions. */
-const LISTENING_READY: boolean = false;
+/** Audio-only listening is supported by ChoiceView and FillView, so enable it across the original course. */
+const LISTENING_READY = true;
 
 const BEGINNER: UnitDraft[] = BEGINNER_UNITS.map((unit, ui) => ({
   ...unit,
