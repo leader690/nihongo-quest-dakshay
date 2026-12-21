@@ -117,7 +117,7 @@ describe("lessons", () => {
   it("has eight units and 32 lessons with varied exercises covering all four types", () => {
     expect(UNITS).toHaveLength(8);
     expect(LESSONS).toHaveLength(32);
-    expect(UNITS.map((u) => u.lessons.length)).toEqual([5, 4, 4, 3, 4, 4, 4, 4]);
+    expect(UNITS.map((u) => u.lessons.length)).toEqual([5, 4, 3, 4, 4, 4, 4, 4]);
     for (const lesson of LESSONS) {
       expect(lesson.exercises.length).toBeGreaterThanOrEqual(6);
       expect(new Set(lesson.exercises.map((e) => e.type))).toEqual(
