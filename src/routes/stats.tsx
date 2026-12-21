@@ -1,10 +1,19 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { BookOpen, Flame, Languages, RefreshCw, Star, Target, Trophy } from "lucide-react";
+import { Award, BookOpen, Flame, Languages, Lock, RefreshCw, Sparkles, Star, Target, Trophy } from "lucide-react";
 import type { ReactNode } from "react";
 import { Kumo } from "@/components/Kumo";
 import { Card, PageHeader, ProgressBar } from "@/components/PageHeader";
 import { LESSONS, UNITS } from "@/game/curriculum";
-import { completedCount, dateKey, dueItems, goalMetToday, shiftDateKey, todayXp } from "@/game/engine";
+import {
+  BADGES,
+  completedCount,
+  dateKey,
+  dueItems,
+  goalMetToday,
+  levelInfo,
+  shiftDateKey,
+  todayXp,
+} from "@/game/engine";
 import { useGame, useNow } from "@/game/store";
 import { cn } from "@/lib/utils";
 
@@ -56,6 +65,8 @@ function StatsPage() {
     return { key, xp: game.history[key] ?? 0, day: WEEKDAYS[new Date(y, m - 1, d).getDay()] ?? "" };
   });
   const peak = Math.max(game.dailyGoal, ...week.map((d) => d.xp));
+  const level = levelInfo(game.xp);
+  const earnedBadges = BADGES.filter((b) => b.earned(game)).length;
 
   return (
     <main>
@@ -63,6 +74,24 @@ function StatsPage() {
         <Kumo mood={goalMetToday(game, now) ? "cheer" : "happy"} size={64} className="shrink-0" />
       </PageHeader>
       <div className="grid gap-4 px-4">
+        <Card className="flex items-center gap-3">
+          <span className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-primary font-display text-2xl font-semibold text-primary-foreground" data-testid="stat-level">
+            {level.level}
+          </span>
+          <div className="min-w-0 flex-1">
+            <div className="flex items-baseline justify-between gap-2 pb-1.5">
+              <h2 className="flex items-center gap-1.5 text-xl font-semibold">
+                <Sparkles className="size-5 text-primary" aria-hidden />
+                Level {level.level}
+              </h2>
+              <span className="text-sm font-bold text-muted-foreground">
+                {level.span - level.into} XP to level {level.level + 1}
+              </span>
+            </div>
+            <ProgressBar value={level.into} max={level.span} label={`Progress to level ${level.level + 1}`} />
+          </div>
+        </Card>
+
         <div className="grid grid-cols-2 gap-3">
           <Stat testId="stat-streak" icon={<Flame className="size-6 fill-streak text-streak" aria-hidden />} value={`${game.streak}`} label="Day streak" />
           <Stat testId="stat-best" icon={<Trophy className="size-6 text-streak" aria-hidden />} value={`${game.bestStreak}`} label="Best streak" />
@@ -98,8 +127,44 @@ function StatsPage() {
             })}
           </ol>
           <p className="mt-3 text-xs font-semibold text-muted-foreground">
-            Green days reached your daily goal and count towards your streak.
+            Green days reached your daily goal. Quiet days are fine too.
           </p>
+        </Card>
+
+        <Card>
+          <div className="flex items-baseline justify-between gap-2 pb-3">
+            <h2 className="text-xl font-semibold">Badges</h2>
+            <span className="text-sm font-bold text-muted-foreground" data-testid="badge-count">
+              {earnedBadges}/{BADGES.length}
+            </span>
+          </div>
+          <ul className="grid grid-cols-2 gap-3">
+            {BADGES.map((badge) => {
+              const earned = badge.earned(game);
+              return (
+                <li
+                  key={badge.id}
+                  data-testid="badge"
+                  data-earned={earned}
+                  className={cn(
+                    "rounded-2xl border-2 p-3",
+                    earned ? "border-sun bg-sun-soft" : "border-dashed border-border bg-muted/50",
+                  )}
+                >
+                  {earned ? (
+                    <Award className="size-7 text-streak" aria-hidden />
+                  ) : (
+                    <Lock className="size-6 text-muted-foreground" aria-hidden />
+                  )}
+                  <p className={cn("mt-1 font-display font-semibold", !earned && "text-muted-foreground")}>
+                    {badge.title}
+                    <span className="sr-only">{earned ? " (earned)" : " (not earned yet)"}</span>
+                  </p>
+                  <p className="text-xs font-semibold text-muted-foreground">{badge.description}</p>
+                </li>
+              );
+            })}
+          </ul>
         </Card>
 
         <Card>

@@ -1,10 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { LESSONS, UNITS } from "@/game/curriculum";
 import {
+  BADGES,
   HEART_REGEN_MS,
   LESSON_XP,
   MAX_HEARTS,
+  PRACTICE_XP_DAILY_CAP,
+  QUEST_XP,
   REVIEW_XP,
+  addPracticeXp,
   addXp,
   checkAnswer,
   completeLesson,
@@ -12,6 +16,10 @@ import {
   dateKey,
   defaultState,
   dueItems,
+  finishPractice,
+  levelInfo,
+  parseState,
+  questProgress,
   isLessonUnlocked,
   isUnitUnlocked,
   loseHeart,
@@ -133,10 +141,11 @@ describe("lessons", () => {
   it("awards XP only on the first completion", () => {
     const a = completeLesson(defaultState(T0), first.id, 6, T0);
     expect(a.xpEarned).toBe(LESSON_XP);
-    expect(a.state.xp).toBe(10);
+    // 10 XP for the lesson + 3 XP for the "finish a lesson" daily quest
+    expect(a.state.xp).toBe(13);
     const b = completeLesson(a.state, first.id, 6, T0);
     expect(b.xpEarned).toBe(0);
-    expect(b.state.xp).toBe(10);
+    expect(b.state.xp).toBe(13);
     expect(b.state.lessons[first.id]?.plays).toBe(2);
   });
 
@@ -179,7 +188,73 @@ describe("review queue", () => {
   });
 });
 
+describe("no XP farming", () => {
+  it("caps free-practice XP at 10 a day and starts again the next day", () => {
+    let s = defaultState(T0);
+    let earned = 0;
+    for (let i = 0; i < 25; i++) {
+      const r = addPracticeXp(s, T0);
+      s = r.state;
+      earned += r.xpEarned;
+    }
+    expect(PRACTICE_XP_DAILY_CAP).toBe(10);
+    expect(earned).toBe(10);
+    expect(s.xp).toBe(10);
+    expect(addPracticeXp(s, T0 + DAY).xpEarned).toBe(1);
+  });
+});
+
+describe("daily quests", () => {
+  const ids = LESSONS[0]!.exercises.map((e) => e.id);
+
+  it("rewards each quest once per day and resets the next day", () => {
+    let s = defaultState(T0);
+    for (let i = 0; i < 15; i++) s = recordAnswer(s, ids[i % ids.length]!, true, T0);
+    expect(s.xp).toBe(QUEST_XP);
+    s = finishPractice(finishPractice(s, T0), T0);
+    expect(s.xp).toBe(2 * QUEST_XP);
+    expect(questProgress(s, T0).map((q) => q.done)).toEqual([false, true, true]);
+    expect(questProgress(s, T0 + DAY).map((q) => q.done)).toEqual([false, false, false]);
+  });
+
+  it("gives nothing when quests are turned off", () => {
+    let s = defaultState(T0);
+    s = { ...s, settings: { ...s.settings, quests: false } };
+    s = finishPractice(s, T0);
+    expect(s.xp).toBe(0);
+  });
+});
+
+describe("levels and badges", () => {
+  it("levels up at 20, 60 and 120 XP", () => {
+    expect(levelInfo(0).level).toBe(1);
+    expect(levelInfo(19).level).toBe(1);
+    expect(levelInfo(20)).toEqual({ level: 2, into: 0, span: 40 });
+    expect(levelInfo(60).level).toBe(3);
+    expect(levelInfo(120).level).toBe(4);
+  });
+
+  it("awards badges from progress", () => {
+    const earned = (s: ReturnType<typeof defaultState>) =>
+      BADGES.filter((b) => b.earned(s)).map((b) => b.id);
+    let s = defaultState(T0);
+    expect(earned(s)).toEqual([]);
+    s = completeLesson(s, LESSONS[0]!.id, 5, T0).state;
+    expect(earned(s)).toEqual(["first-lesson"]);
+    for (const lesson of LESSONS.slice(1, 4)) s = completeLesson(s, lesson.id, 6, T0).state;
+    expect(earned(s)).toEqual(["first-lesson", "clear-sky", "unit-1"]);
+  });
+});
+
 describe("backup", () => {
+  it("still opens progress saved before quests existed", () => {
+    const { daily: _daily, settings, ...rest } = defaultState(T0);
+    const { quests: _quests, breakReminders: _breaks, ...oldSettings } = settings;
+    const loaded = parseState({ ...rest, settings: oldSettings });
+    expect(loaded?.settings.quests).toBe(true);
+    expect(loaded?.daily.correct).toBe(0);
+  });
+
   it("round-trips progress and rejects other files", () => {
     const s = completeLesson(defaultState(T0), LESSONS[0]!.id, 5, T0).state;
     expect(parseBackup(serializeBackup(s, T0))).toEqual(s);

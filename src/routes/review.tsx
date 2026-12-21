@@ -6,9 +6,20 @@ import { ExercisePlayer } from "@/components/ExercisePlayer";
 import { Kumo } from "@/components/Kumo";
 import { Card, PageHeader } from "@/components/PageHeader";
 import { QButton } from "@/components/QButton";
+import { BreakNote, Rewards, StoppingPoint } from "@/components/Rewards";
 import { iconButtonClass, SessionTopBar } from "@/components/SessionTopBar";
 import { LESSONS, getExercise } from "@/game/curriculum";
-import { PRACTICE_XP, REVIEW_XP, dueItems, nextDueAt } from "@/game/engine";
+import {
+  PRACTICE_XP,
+  PRACTICE_XP_DAILY_CAP,
+  REVIEW_XP,
+  dailyOf,
+  dueItems,
+  goalMetToday,
+  nextDueAt,
+  rewardSnapshot,
+  type RewardSnapshot,
+} from "@/game/engine";
 import { shuffle } from "@/game/shuffle";
 import { actions, useGame, useNow } from "@/game/store";
 import type { Exercise, Rating } from "@/game/types";
@@ -40,6 +51,7 @@ type Mode = "due" | "free";
 interface Session {
   mode: Mode;
   items: Exercise[];
+  before: RewardSnapshot;
 }
 
 function formatWait(ms: number): string {
@@ -76,7 +88,7 @@ function ReviewPage() {
             .filter((e): e is Exercise => !!e)
         : shuffle(completedLessons.flatMap((l) => l.exercises)).slice(0, PRACTICE_SIZE);
     if (items.length === 0) return;
-    setSession({ mode, items });
+    setSession({ mode, items, before: rewardSnapshot(game, now) });
     setPos(0);
     setRight(0);
     setXp(0);
@@ -93,8 +105,8 @@ function ReviewPage() {
       if (correct) {
         setRight((r) => r + 1);
         if (mode === "free") {
-          actions.addXp(PRACTICE_XP);
-          setXp((x) => x + PRACTICE_XP);
+          const earned = actions.addPracticeXp();
+          setXp((x) => x + earned);
         }
       }
     },
@@ -107,8 +119,10 @@ function ReviewPage() {
       actions.completeReview(current.id, rating ?? "good");
       setXp((x) => x + REVIEW_XP);
     }
-    if (pos + 1 >= session.items.length) setFinished(true);
-    else setPos((p) => p + 1);
+    if (pos + 1 >= session.items.length) {
+      actions.finishPractice();
+      setFinished(true);
+    } else setPos((p) => p + 1);
   };
 
   if (session && finished) {
@@ -132,6 +146,9 @@ function ReviewPage() {
             <p className="text-xs font-bold text-muted-foreground">Correct</p>
           </div>
         </div>
+        <Rewards before={session.before} />
+        <BreakNote className="max-w-xs" />
+        <StoppingPoint goalMet={goalMetToday(game, now)} />
         <div className="grid w-full max-w-xs gap-3">
           <QButton size="lg" block onClick={() => setSession(null)}>
             Back to review
@@ -239,7 +256,10 @@ function ReviewPage() {
             </p>
           )}
           <p className="mt-3 text-xs font-semibold text-muted-foreground">
-            Each correct answer earns {PRACTICE_XP} XP. Anything you miss joins your review queue.
+            {dailyOf(game, now).practiceXp >= PRACTICE_XP_DAILY_CAP
+              ? "You've collected today's practice XP. Practising more still helps your memory."
+              : `Each correct answer earns ${PRACTICE_XP} XP, up to ${PRACTICE_XP_DAILY_CAP} XP a day.`}{" "}
+            Anything you miss joins your review queue.
           </p>
         </Card>
       </div>

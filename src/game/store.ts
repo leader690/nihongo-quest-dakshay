@@ -1,9 +1,11 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import {
+  addPracticeXp,
   addXp,
   completeLesson,
   completeReview,
   defaultState,
+  finishPractice,
   loseHeart,
   parseState,
   rateReview,
@@ -31,8 +33,19 @@ function persist(s: GameState) {
   }
 }
 
+/** Start of the current stretch of learning; a long pause starts a new one. */
+let sessionStart = 0;
+let lastActivity = 0;
+const IDLE_MS = 10 * 60 * 1000;
+
+function touchSession(now: number) {
+  if (now - lastActivity > IDLE_MS) sessionStart = now;
+  lastActivity = now;
+}
+
 function set(next: GameState) {
   if (next === state) return;
+  touchSession(Date.now());
   state = next;
   persist(next);
   listeners.forEach((l) => l());
@@ -51,6 +64,7 @@ export function initStore() {
   } catch {
     loaded = null;
   }
+  touchSession(now);
   state = sync(loaded ?? defaultState(now), now);
   persist(state);
 }
@@ -76,7 +90,29 @@ export function useNow(intervalMs = 1000): number {
   return now;
 }
 
+/** Whole minutes of learning since the last long pause. */
+export function useSessionMinutes(): number {
+  const start = useSyncExternalStore(
+    subscribe,
+    () => sessionStart,
+    () => 0,
+  );
+  const now = useNow(15000);
+  return start > 0 ? Math.max(0, Math.floor((now - start) / 60000)) : 0;
+}
+
 export const actions = {
+  /** The learner acknowledged a break reminder: start counting again. */
+  restartSession: () => {
+    sessionStart = lastActivity = Date.now();
+    listeners.forEach((l) => l());
+  },
+  addPracticeXp: (): number => {
+    const result = addPracticeXp(get(), Date.now());
+    set(result.state);
+    return result.xpEarned;
+  },
+  finishPractice: () => set(finishPractice(get(), Date.now())),
   sync: () => set(sync(get(), Date.now())),
   loseHeart: () => set(loseHeart(get(), Date.now())),
   addXp: (amount: number) => set(addXp(get(), amount, Date.now())),

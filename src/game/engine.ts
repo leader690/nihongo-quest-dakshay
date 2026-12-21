@@ -7,6 +7,11 @@ export const HEART_REGEN_MS = 30 * 60 * 1000;
 export const LESSON_XP = 10;
 export const REVIEW_XP = 2;
 export const PRACTICE_XP = 1;
+/** Free practice stops paying XP after this much in a day, so replaying can't be farmed. */
+export const PRACTICE_XP_DAILY_CAP = 10;
+export const QUEST_XP = 3;
+/** Minutes of continuous learning before Kumo suggests a break. */
+export const BREAK_AFTER_MIN = 20;
 export const GOAL_OPTIONS = [10, 20, 30, 50] as const;
 export const DEFAULT_GOAL = 20;
 
@@ -18,6 +23,26 @@ export const SRS_INTERVALS: Record<Rating, number> = {
   good: 3 * DAY,
   easy: 7 * DAY,
 };
+
+const dailySchema = z.object({
+  /** Local date (YYYY-MM-DD) these counters belong to. */
+  date: z.string(),
+  correct: z.number(),
+  lessons: z.number(),
+  practice: z.number(),
+  practiceXp: z.number(),
+  /** Ids of quests already rewarded today. */
+  claimed: z.array(z.string()),
+});
+type Daily = z.infer<typeof dailySchema>;
+const emptyDaily = (date: string): Daily => ({
+  date,
+  correct: 0,
+  lessons: 0,
+  practice: 0,
+  practiceXp: 0,
+  claimed: [],
+});
 
 export const stateSchema = z.object({
   version: z.literal(1),
@@ -47,7 +72,11 @@ export const stateSchema = z.object({
     rate: z.number().min(0.5).max(1.5),
     showRomaji: z.boolean(),
     autoSpeak: z.boolean(),
+    quests: z.boolean().default(true),
+    breakReminders: z.boolean().default(true),
   }),
+  /** Today's counters for daily quests and the practice XP cap. */
+  daily: dailySchema.default(emptyDaily("")),
 });
 
 export type GameState = z.infer<typeof stateSchema>;
@@ -68,7 +97,15 @@ export function defaultState(now: number): GameState {
     lessons: {},
     srs: {},
     stats: { correct: 0, incorrect: 0, reviews: 0 },
-    settings: { voiceURI: null, rate: 0.9, showRomaji: true, autoSpeak: true },
+    settings: {
+      voiceURI: null,
+      rate: 0.9,
+      showRomaji: true,
+      autoSpeak: true,
+      quests: true,
+      breakReminders: true,
+    },
+    daily: emptyDaily(""),
   };
 }
 
@@ -157,6 +194,166 @@ export function setDailyGoal(state: GameState, goal: DailyGoal, now: number): Ga
   return applyGoal({ ...sync(state, now), dailyGoal: goal }, now);
 }
 
+/* ---------- daily quests ---------- */
+
+type DailyCounter = "correct" | "lessons" | "practice";
+
+export const QUESTS: { id: string; title: string; target: number; key: DailyCounter }[] = [
+  { id: "lesson", title: "Finish a lesson", target: 1, key: "lessons" },
+  { id: "correct", title: "Get 10 answers right", target: 10, key: "correct" },
+  { id: "practice", title: "Finish a review or practice session", target: 1, key: "practice" },
+];
+
+/** Today's counters; yesterday's are treated as empty. */
+export function dailyOf(s: GameState, now: number): Daily {
+  const today = dateKey(now);
+  return s.daily.date === today ? s.daily : emptyDaily(today);
+}
+
+/** Rewards each finished quest once per day (when quests are turned on). */
+function applyQuests(s: GameState, now: number): GameState {
+  if (!s.settings.quests) return s;
+  let next = s;
+  for (const quest of QUESTS) {
+    const daily = dailyOf(next, now);
+    if (daily[quest.key] >= quest.target && !daily.claimed.includes(quest.id)) {
+      next = addXp({ ...next, daily: { ...daily, claimed: [...daily.claimed, quest.id] } }, QUEST_XP, now);
+    }
+  }
+  return next;
+}
+
+function bumpDaily(s: GameState, key: DailyCounter, now: number): GameState {
+  const daily = dailyOf(s, now);
+  return applyQuests({ ...s, daily: { ...daily, [key]: daily[key] + 1 } }, now);
+}
+
+export interface QuestProgress {
+  id: string;
+  title: string;
+  target: number;
+  progress: number;
+  done: boolean;
+}
+
+export function questProgress(s: GameState, now: number): QuestProgress[] {
+  const daily = dailyOf(s, now);
+  return QUESTS.map((q) => ({
+    id: q.id,
+    title: q.title,
+    target: q.target,
+    progress: Math.min(daily[q.key], q.target),
+    done: daily.claimed.includes(q.id),
+  }));
+}
+
+/** A finished review or free-practice session. */
+export function finishPractice(state: GameState, now: number): GameState {
+  return bumpDaily(sync(state, now), "practice", now);
+}
+
+/** XP for a correct free-practice answer, up to the daily cap. */
+export function addPracticeXp(state: GameState, now: number): { state: GameState; xpEarned: number } {
+  const s = sync(state, now);
+  const daily = dailyOf(s, now);
+  if (daily.practiceXp >= PRACTICE_XP_DAILY_CAP) return { state: s, xpEarned: 0 };
+  return {
+    state: addXp({ ...s, daily: { ...daily, practiceXp: daily.practiceXp + PRACTICE_XP } }, PRACTICE_XP, now),
+    xpEarned: PRACTICE_XP,
+  };
+}
+
+/* ---------- levels and badges ---------- */
+
+/** Total XP needed to reach a level: 0, 20, 60, 120, 200… */
+const levelStart = (level: number) => 10 * level * (level - 1);
+
+export interface LevelInfo {
+  level: number;
+  /** XP earned inside the current level. */
+  into: number;
+  /** XP the current level spans. */
+  span: number;
+}
+
+export function levelInfo(xp: number): LevelInfo {
+  let level = 1;
+  while (levelStart(level + 1) <= xp) level++;
+  return { level, into: xp - levelStart(level), span: levelStart(level + 1) - levelStart(level) };
+}
+
+export interface Badge {
+  id: string;
+  title: string;
+  description: string;
+  earned: (s: GameState) => boolean;
+}
+
+export const BADGES: Badge[] = [
+  {
+    id: "first-lesson",
+    title: "First Steps",
+    description: "Finish your first lesson",
+    earned: (s) => Object.keys(s.lessons).length >= 1,
+  },
+  {
+    id: "clear-sky",
+    title: "Clear Sky",
+    description: "Get every answer in a lesson right first time",
+    earned: (s) =>
+      Object.entries(s.lessons).some(
+        ([id, l]) => l.bestScore >= (getLesson(id)?.exercises.length ?? Infinity),
+      ),
+  },
+  ...UNITS.map(
+    (unit): Badge => ({
+      id: `unit-${unit.number}`,
+      title: unit.title,
+      description: `Finish every lesson in Unit ${unit.number}`,
+      earned: (s) => unit.lessons.every((l) => !!s.lessons[l.id]),
+    }),
+  ),
+  {
+    id: "memory-keeper",
+    title: "Memory Keeper",
+    description: "Review 10 items",
+    earned: (s) => s.stats.reviews >= 10,
+  },
+  {
+    id: "sunny-days",
+    title: "Three Sunny Days",
+    description: "Reach your daily goal 3 days in a row",
+    earned: (s) => s.bestStreak >= 3,
+  },
+  {
+    id: "sunny-week",
+    title: "Sunny Week",
+    description: "Reach your daily goal 7 days in a row",
+    earned: (s) => s.bestStreak >= 7,
+  },
+  {
+    id: "rising-cloud",
+    title: "Rising Cloud",
+    description: "Earn 100 XP",
+    earned: (s) => s.xp >= 100,
+  },
+];
+
+export interface RewardSnapshot {
+  level: number;
+  badges: string[];
+  quests: string[];
+}
+
+/** What the learner has right now; compare two snapshots to see what a session unlocked. */
+export function rewardSnapshot(s: GameState, now: number): RewardSnapshot {
+  return {
+    level: levelInfo(s.xp).level,
+    badges: BADGES.filter((b) => b.earned(s)).map((b) => b.id),
+    quests: dailyOf(s, now).claimed,
+  };
+}
+
 /* ---------- lessons ---------- */
 
 export function isLessonUnlocked(s: GameState, lessonId: string): boolean {
@@ -205,7 +402,11 @@ export function completeLesson(
     },
   };
   const xpEarned = firstCompletion ? LESSON_XP : 0;
-  return { state: addXp(withLesson, xpEarned, now), xpEarned, firstCompletion };
+  return {
+    state: bumpDaily(addXp(withLesson, xpEarned, now), "lessons", now),
+    xpEarned,
+    firstCompletion,
+  };
 }
 
 /* ---------- answers and spaced repetition ---------- */
@@ -222,7 +423,7 @@ export function recordAnswer(
     correct: s.stats.correct + (correct ? 1 : 0),
     incorrect: s.stats.incorrect + (correct ? 0 : 1),
   };
-  if (correct) return { ...s, stats };
+  if (correct) return bumpDaily({ ...s, stats }, "correct", now);
   return { ...rateReview(s, exerciseId, "again", now), stats };
 }
 

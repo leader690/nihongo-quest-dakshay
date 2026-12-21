@@ -96,7 +96,7 @@ function SettingsPage() {
             Daily goal
           </h2>
           <p className="pb-3 text-sm font-semibold text-muted-foreground">
-            Reach it each day to grow your streak.
+            Pick what fits your day. You can change it any time.
           </p>
           <div role="radiogroup" aria-labelledby="goal-heading" className="grid grid-cols-2 gap-3">
             {GOAL_OPTIONS.map((goal) => {
@@ -216,6 +216,33 @@ function SettingsPage() {
                 onCheckedChange={(showRomaji) => actions.updateSettings({ showRomaji })}
               />
             </div>
+          </div>
+        </Card>
+
+        <Card>
+          <h2 className="text-xl font-semibold">Play style</h2>
+          <p className="pb-2 text-sm font-semibold text-muted-foreground">
+            Extras are optional. Turn off anything you'd rather not see.
+          </p>
+          <div className="flex min-h-12 items-center justify-between gap-4">
+            <Label htmlFor="quests" className="text-base font-bold">
+              Daily quests
+            </Label>
+            <Switch
+              id="quests"
+              checked={settings.quests}
+              onCheckedChange={(quests) => actions.updateSettings({ quests })}
+            />
+          </div>
+          <div className="flex min-h-12 items-center justify-between gap-4">
+            <Label htmlFor="breaks" className="text-base font-bold">
+              Break reminders
+            </Label>
+            <Switch
+              id="breaks"
+              checked={settings.breakReminders}
+              onCheckedChange={(breakReminders) => actions.updateSettings({ breakReminders })}
+            />
           </div>
         </Card>
 

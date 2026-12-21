@@ -1,16 +1,20 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Check, ChevronRight, Lock, RefreshCw, Target } from "lucide-react";
+import { Check, ChevronRight, CircleDashed, Lock, RefreshCw, Sparkles, Target } from "lucide-react";
 import { Kumo } from "@/components/Kumo";
 import { Card, ProgressBar } from "@/components/PageHeader";
 import { QButton } from "@/components/QButton";
+import { BreakNote } from "@/components/Rewards";
 import { StatusBar } from "@/components/StatusBar";
 import { LESSONS, UNITS } from "@/game/curriculum";
 import {
+  QUEST_XP,
   completedCount,
   dueItems,
   goalMetToday,
   isLessonUnlocked,
   isUnitUnlocked,
+  levelInfo,
+  questProgress,
   todayXp,
 } from "@/game/engine";
 import { useGame, useNow } from "@/game/store";
@@ -102,6 +106,8 @@ function Index() {
   const due = dueItems(game, now).length;
   const done = completedCount(game);
   const nextLesson = LESSONS.find((l) => !game.lessons[l.id]);
+  const level = levelInfo(game.xp);
+  const quests = questProgress(game, now);
 
   return (
     <main>
@@ -128,11 +134,65 @@ function Index() {
             <ProgressBar value={earned} max={game.dailyGoal} label="Daily XP goal" tone={met ? "success" : "sun"} />
             <p className="mt-2 text-xs font-semibold text-muted-foreground">
               {met
-                ? `Streak safe for today — ${game.streak} day${game.streak === 1 ? "" : "s"} and counting.`
-                : "Reach your goal to grow your streak."}
+                ? "Done for today — a lovely place to stop. Anything more is a bonus."
+                : "A little each day goes a long way."}
             </p>
           </div>
         </Card>
+
+        <BreakNote />
+
+        <Card>
+          <div className="flex items-center gap-3" data-testid="level" data-level={level.level}>
+            <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-secondary text-primary">
+              <Sparkles className="size-6" aria-hidden />
+            </span>
+            <div className="min-w-0 flex-1">
+              <div className="flex items-baseline justify-between gap-2 pb-1.5">
+                <h2 className="text-lg font-semibold">Level {level.level}</h2>
+                <span className="text-sm font-bold text-muted-foreground">
+                  {level.into}/{level.span} XP
+                </span>
+              </div>
+              <ProgressBar value={level.into} max={level.span} label={`Progress to level ${level.level + 1}`} />
+            </div>
+          </div>
+        </Card>
+
+        {game.settings.quests && (
+          <Card>
+            <div className="flex items-baseline justify-between gap-2">
+              <h2 className="text-lg font-semibold">Daily quests</h2>
+              <span className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Optional</span>
+            </div>
+            <ul className="mt-2 grid gap-2">
+              {quests.map((quest) => (
+                <li
+                  key={quest.id}
+                  data-testid="quest"
+                  data-done={quest.done}
+                  className={cn(
+                    "flex items-center gap-3 rounded-2xl p-2.5 text-sm font-bold",
+                    quest.done ? "bg-success-soft" : "bg-muted/60",
+                  )}
+                >
+                  {quest.done ? (
+                    <Check className="size-5 shrink-0 text-success-deep" aria-hidden />
+                  ) : (
+                    <CircleDashed className="size-5 shrink-0 text-muted-foreground" aria-hidden />
+                  )}
+                  <span className="min-w-0 flex-1">
+                    {quest.title}
+                    <span className="sr-only">{quest.done ? ", done" : ""}</span>
+                  </span>
+                  <span className="shrink-0 tabular-nums text-muted-foreground">
+                    {quest.done ? `+${QUEST_XP} XP` : `${quest.progress}/${quest.target}`}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </Card>
+        )}
 
         {due > 0 && (
           <Card className="flex items-center gap-3 bg-sun-soft">
@@ -191,7 +251,7 @@ function Index() {
             <Kumo mood="cheer" size={96} className="mx-auto" />
             <h2 className="mt-2 text-xl font-semibold">You finished all {done} lessons!</h2>
             <p className="text-sm font-semibold text-muted-foreground">
-              Keep your streak alive with review practice.
+              Review practice will keep the words fresh whenever you like.
             </p>
           </Card>
         )}

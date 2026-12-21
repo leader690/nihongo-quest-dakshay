@@ -5,6 +5,7 @@ import { ExercisePlayer } from "@/components/ExercisePlayer";
 import { Jp, SpeakButton } from "@/components/Jp";
 import { Kumo } from "@/components/Kumo";
 import { QButton } from "@/components/QButton";
+import { BreakNote, Rewards, StoppingPoint } from "@/components/Rewards";
 import { iconButtonClass, SessionTopBar } from "@/components/SessionTopBar";
 import { formatCountdown, HeartsPill } from "@/components/StatusBar";
 import {
@@ -19,7 +20,13 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { getLesson } from "@/game/curriculum";
-import { goalMetToday, isLessonUnlocked, nextHeartInMs, todayXp } from "@/game/engine";
+import {
+  goalMetToday,
+  isLessonUnlocked,
+  nextHeartInMs,
+  rewardSnapshot,
+  todayXp,
+} from "@/game/engine";
 import { actions, useGame, useNow } from "@/game/store";
 import type { Exercise, Lesson } from "@/game/types";
 
@@ -95,7 +102,8 @@ function OutOfHearts({ title }: { title: string }) {
       <Kumo mood="sleepy" size={132} float />
       <h1 className="text-3xl font-semibold">{title}</h1>
       <p className="max-w-xs font-semibold text-muted-foreground">
-        Kumo needs a rest. Hearts refill one at a time, every 30 minutes.
+        Time for a little rest. Hearts refill on their own, one every 30 minutes — and review practice
+        never needs them.
       </p>
       {next !== null && (
         <p className="flex items-center gap-2 rounded-full bg-card px-4 py-2 font-display text-lg font-semibold" data-testid="next-heart">
@@ -147,6 +155,7 @@ function LessonSession({ lesson }: { lesson: Lesson }) {
   const navigate = useNavigate();
   const total = lesson.exercises.length;
   const [phase, setPhase] = useState<Phase>("intro");
+  const [before] = useState(() => rewardSnapshot(game, now));
   const [queue, setQueue] = useState<Exercise[]>(lesson.exercises);
   const [pos, setPos] = useState(0);
   const [solved, setSolved] = useState(0);
@@ -278,12 +287,15 @@ function LessonSession({ lesson }: { lesson: Lesson }) {
             ? `Daily goal reached — ${game.streak} day streak!`
             : `${Math.max(0, game.dailyGoal - earned)} XP to go for today's goal.`}
         </p>
+        <Rewards before={before} />
         {missed.current.size > 0 && (
           <p className="max-w-xs text-sm font-semibold text-muted-foreground">
             {missed.current.size} missed item{missed.current.size === 1 ? "" : "s"} added to your review
             queue.
           </p>
         )}
+        <BreakNote className="max-w-xs" />
+        <StoppingPoint goalMet={met} />
         <QButton size="lg" block className="max-w-xs" onClick={() => void navigate({ to: "/" })}>
           Continue
         </QButton>
@@ -310,7 +322,7 @@ function LessonSession({ lesson }: { lesson: Lesson }) {
               <AlertDialogHeader>
                 <AlertDialogTitle>Quit this lesson?</AlertDialogTitle>
                 <AlertDialogDescription>
-                  Your progress in this lesson won't be saved. Hearts you lost stay lost.
+                  You can stop any time. This lesson will start from the beginning next time.
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>
