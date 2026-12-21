@@ -95,7 +95,7 @@ export const ADVANCED_UNITS: UnitDraft[] = [
     ]),
     L("Contractions & Fast Speech", "はやいかいわ", [["ている → てる","casual contraction"],["てしまう → ちゃう","casual contraction"],["では → じゃ","casual contraction"],["という → っていう","casual contraction"],["すごい","amazing"],["やばい","crazy / intense (contextual)"]], [
       choice("In casual speech, 何してる？ commonly expands to…",["何をしている？","何をしました？","何をするつもり？","何をしてもいい？"]),
-      fill("宿題、忘れ ___ ！ (casual contraction of 忘れてしまった) ",["ちゃった","ている","ながら","なければ"]),
+      fill("宿題、忘れ ___ ！","I forgot my homework! (casual contraction)",["ちゃった","てる","ながら","なければ"]),
       match([["じゃ","では (casual)"],["てる","ている (casual)"],["ちゃう","てしまう (casual)"],["っていう","という (casual)"]]),
       hear("まじで？",["Seriously?","Good morning.","See you later.","I'm hungry."]),
       bank("What are you doing?",["なに","してる","の"],["しました","でした"]),
