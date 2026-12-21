@@ -15,7 +15,7 @@ export function getReminderPreferences(): ReminderPreferences {
     const value = JSON.parse(window.localStorage.getItem(KEY) ?? "null") as Partial<ReminderPreferences> | null;
     return {
       enabled: value?.enabled === true,
-      time: /^([01]\\d|2[0-3]):[0-5]\\d$/.test(value?.time ?? "") ? value!.time! : DEFAULT_TIME,
+      time: /^([01]\d|2[0-3]):[0-5]\d$/.test(value?.time ?? "") ? value!.time! : DEFAULT_TIME,
     };
   } catch {
     return { enabled: false, time: DEFAULT_TIME };
@@ -46,7 +46,7 @@ export function startDailyReminder(getGame: () => GameState) {
   stopDailyReminder();
   const check = async () => {
     const prefs = getReminderPreferences();
-    if (!prefs.enabled || Notification.permission !== "granted") return;
+    if (!prefs.enabled || typeof Notification === "undefined" || Notification.permission !== "granted") return;
     const now = new Date();
     const [hours, minutes] = prefs.time.split(":").map(Number);
     if (now.getHours() !== hours || now.getMinutes() !== minutes) return;
