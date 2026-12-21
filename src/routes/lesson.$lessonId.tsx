@@ -102,7 +102,7 @@ function OutOfHearts({ title }: { title: string }) {
       <Kumo mood="sleepy" size={132} float />
       <h1 className="text-3xl font-semibold">{title}</h1>
       <p className="max-w-xs font-semibold text-muted-foreground">
-        Time for a little rest. Hearts refill on their own, one every 30 minutes — and review practice
+        Time for a little rest. Hearts refill on their own, one every 15 minutes — and review practice
         never needs them.
       </p>
       {next !== null && (
