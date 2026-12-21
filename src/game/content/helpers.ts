@@ -52,8 +52,13 @@ export const sound = (kana: string, right: string, wrong: string[]): Draft =>
   read(kana, [right, ...wrong], "Which sound is this?");
 
 /** Recall: given a sound, pick the character that writes it. */
-export const recall = (romaji: string, options: string[]): Draft =>
-  choice(`Which one makes the sound “${romaji}”?`, options);
+export const recall = (_romaji: string, options: string[]): Draft => ({
+  type: "choice",
+  prompt: "Listen and choose the matching kana.",
+  audio: options[0],
+  options,
+  answer: 0,
+});
 
 /** Listening: the audio is played without text and the learner picks what they heard. */
 export const hear = (audio: string, options: string[], prompt = "What do you hear?"): Draft => ({
