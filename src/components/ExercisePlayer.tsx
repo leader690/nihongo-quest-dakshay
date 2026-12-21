@@ -1,3 +1,4 @@
+import { TypeAnswer, matchesTyped } from "@/components/exercises/TypeAnswer";
 import { useJapaneseVoices } from "@/game/speech";
 import { nextInterval } from "@/game/engine";
 import { useCallback, useState } from "react";
@@ -42,6 +43,10 @@ export function ExercisePlayer({ exercise, onChecked, onNext, withRating = false
   const [tokens, setTokens] = useState<string[]>([]);
   const [result, setResult] = useState<boolean | null>(null);
   const locked = result !== null;
+  const [showChoices, setShowChoices] = useState(false);
+  const typing =
+    withRating && !showChoices && exercise.type === "choice" && !!exercise.audio && !exercise.jp &&
+    isJapanese(exercise.options[exercise.answer] ?? "");
 
   const finish = useCallback(
     (answer: Answer) => {
@@ -79,7 +84,18 @@ export function ExercisePlayer({ exercise, onChecked, onNext, withRating = false
   return (
     <div className="flex min-h-0 flex-1 flex-col" data-testid="exercise" data-exercise-id={exercise.id} data-exercise-type={exercise.type}>
       <div className="flex-1 px-4 pb-6 pt-2">
-        {exercise.type === "choice" && (
+        {typing && exercise.type === "choice" && (
+          <TypeAnswer
+            audio={exercise.audio ?? ""}
+            locked={locked}
+            onShowChoices={() => setShowChoices(true)}
+            onSubmit={(input) => {
+              const right = matchesTyped(input, exercise.options[exercise.answer] ?? "");
+              finish(right ? exercise.answer : -1);
+            }}
+          />
+        )}
+        {!typing && exercise.type === "choice" && (
           <ChoiceView exercise={exercise} selected={choice} locked={locked} onSelect={setChoice} />
         )}
         {exercise.type === "fill" && (
@@ -113,7 +129,7 @@ export function ExercisePlayer({ exercise, onChecked, onNext, withRating = false
             <p className="py-3 text-center text-sm font-semibold text-muted-foreground">
               Match every pair to continue.
             </p>
-          ) : (
+          ) : typing ? null : (
             <QButton block size="lg" disabled={!canCheck} onClick={check}>
               Check
             </QButton>
