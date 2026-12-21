@@ -41,7 +41,7 @@ export const Route = createFileRoute("/lesson/$lessonId")({
       ? `Lesson ${loaderData.number}: ${loaderData.title} — Nihongo Quest`
       : "Lesson — Nihongo Quest";
     const description = loaderData
-      ? `Practice “${loaderData.title}” in Japanese with six quick exercises and spoken audio.`
+      ? `Practice “${loaderData.title}” in Japanese with ${loaderData.exerciseCount} interactive exercises and spoken audio.`
       : "A beginner Japanese lesson on Nihongo Quest.";
     return {
       meta: [
