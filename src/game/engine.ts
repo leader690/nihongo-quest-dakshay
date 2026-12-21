@@ -320,14 +320,12 @@ export const BADGES: Badge[] = [
         ([id, l]) => l.bestScore >= (getLesson(id)?.exercises.length ?? Infinity),
       ),
   },
-  ...UNITS.map(
-    (unit): Badge => ({
-      id: `unit-${unit.number}`,
-      title: unit.title,
-      description: `Finish every lesson in Unit ${unit.number}`,
-      earned: (s) => unit.lessons.every((l) => !!s.lessons[l.id]),
-    }),
-  ),
+  ...UNITS.map((unit): Badge => ({
+    id: `unit-${unit.number}`,
+    title: unit.title,
+    description: `Finish every lesson in Unit ${unit.number}`,
+    earned: (s) => unit.lessons.every((l) => !!s.lessons[l.id]),
+  })),
   {
     id: "memory-keeper",
     title: "Memory Keeper",

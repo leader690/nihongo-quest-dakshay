@@ -1,10 +1,11 @@
+import type { Draft, LessonDraft } from "./helpers";
 import { bank, choice, fill, hear, match, v, type UnitDraft } from "./helpers";
 
 const L = (
   title: string,
   jp: string,
   words: [string, string][],
-  exercises: any[],
+  exercises: Draft[],
   tip?: string,
 ) => ({
   title,
@@ -18,7 +19,7 @@ const U = (
   title: string,
   jp: string,
   description: string,
-  lessons: any[],
+  lessons: LessonDraft[],
 ): UnitDraft => ({
   id,
   stage: 5,
